@@ -43,7 +43,7 @@ The mega-madlib engine generated {{TOKEN_COUNT}} tokens from seed {{TOKEN_SEED}}
 ### Provenance trace
 
 | Variable | Category | Value | Section | Source |
-|----------|----------|-------|---------|--------|
+|-----------|-------|--------|--------|----------------|
 {{TOKEN_PROVENANCE_TABLE}}
 
 Selected purity adjectives for this section: {{RESULTS_PURITY_ADJ_1}}, {{RESULTS_PURITY_ADJ_2}}. Selected evidence terms: {{RESULTS_EVIDENCE_TERM_1}}, {{RESULTS_EVIDENCE_TERM_2}}, {{RESULTS_EVIDENCE_TERM_3}}.

@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import json
 import platform
+import re
 from pathlib import Path
 from typing import Any
 
@@ -81,6 +82,30 @@ except ImportError:  # pragma: no cover
 import logging
 
 logger = logging.getLogger(__name__)
+
+_TABLE_SOURCE_REFERENCE = re.compile(
+    r"`+[^`\n]*`+|(?<!\S)(?P<path>(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.:/#-]*[A-Za-z0-9_])"
+    r"(?P<index>\[[0-9]+\])?(?=$|[\s,;.)|])"
+)
+
+
+def _wrap_table_source_references(text: str) -> str:
+    """Mark bare source references as code so the PDF renderer can wrap them."""
+
+    def format_reference(match: re.Match[str]) -> str:
+        if (path := match["path"]) is None:
+            return match[0]
+        # Pandoc groups brackets in TeX code spans, which prevents the shared
+        # monospace wrapper from handling the path. Keep the adjacent index literal.
+        index = (match["index"] or "").replace("[", r"\[").replace("]", r"\]")
+        return f"`{path}`{index}"
+
+    return _TABLE_SOURCE_REFERENCE.sub(format_reference, text)
+
+
+def _table_identifier(value: object) -> str:
+    text = str(value)
+    return f"`{text}`" if re.fullmatch(r"[A-Za-z0-9_.:-]+", text) else text
 
 
 # --------------------------------------------------------------------------- #
@@ -197,7 +222,8 @@ def _add_token_variables(variables: dict[str, str], token_plan: Any) -> None:
     prov_rows = []
     for var_name, prov in sorted(token_plan.provenance.items()):
         prov_rows.append(
-            f"| {var_name} | {prov['category']} | {prov['value']} | {prov['section']} | {prov['source']} |"
+            f"| {_table_identifier(var_name)} | {_table_identifier(prov['category'])} | {prov['value']} "
+            f"| {_table_identifier(prov['section'])} | {_wrap_table_source_references(str(prov['source']))} |"
         )
     variables["TOKEN_PROVENANCE_TABLE"] = "\n".join(prov_rows)
 
@@ -275,7 +301,7 @@ def _add_claim_and_evidence_variables(variables: dict[str, str], gr_config: Any,
             f"| {claim.get('evidence', '')} "
             f"| {claim.get('boundary', '')} |"
         )
-    variables["CONTRIBUTION_CLAIMS_TABLE"] = "\n".join(claim_rows)
+    variables["CONTRIBUTION_CLAIMS_TABLE"] = _wrap_table_source_references("\n".join(claim_rows))
 
     phase_rows = []
     for phase in gr_config.pipeline_phases:
@@ -286,7 +312,7 @@ def _add_claim_and_evidence_variables(variables: dict[str, str], gr_config: Any,
             f"| {phase.get('output_artifact', '')} "
             f"| {phase.get('guard', '')} |"
         )
-    variables["PIPELINE_PHASES_TABLE"] = "\n".join(phase_rows)
+    variables["PIPELINE_PHASES_TABLE"] = _wrap_table_source_references("\n".join(phase_rows))
 
     audit_rows = []
     for rule in gr_config.audit_rules:
@@ -306,7 +332,7 @@ def _add_claim_and_evidence_variables(variables: dict[str, str], gr_config: Any,
             f"| {probe.get('passing_signal', '')} "
             f"| {probe.get('artifact', '')} |"
         )
-    variables["QUALITY_PROBES_TABLE"] = "\n".join(probe_rows)
+    variables["QUALITY_PROBES_TABLE"] = _wrap_table_source_references("\n".join(probe_rows))
 
     failure_rows = []
     for fm in gr_config.failure_modes:
@@ -357,7 +383,9 @@ def _add_integrity_variables(variables: dict[str, str], gr_config: Any, shared_e
     evidence_tiers = build_evidence_tiers(shared_evidence, integrity_dimensions)
     variables["INTEGRITY_DIMENSION_COUNT"] = str(len(integrity_dimensions))
     variables["INTEGRITY_RISK_SUMMARY"] = integrity_summary_line(integrity_dimensions)
-    variables["INTEGRITY_DIMENSION_TABLE"] = integrity_dimension_table_rows(integrity_dimensions)
+    variables["INTEGRITY_DIMENSION_TABLE"] = _wrap_table_source_references(
+        integrity_dimension_table_rows(integrity_dimensions)
+    )
     variables["INTEGRITY_OWNER_TABLE"] = integrity_owner_table_rows(integrity_dimensions)
     variables["EVIDENCE_TIER_TABLE"] = evidence_tier_table_rows(evidence_tiers)
 
