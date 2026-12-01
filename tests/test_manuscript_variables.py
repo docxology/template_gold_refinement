@@ -140,6 +140,15 @@ def test_provenance_variables(tmp_path):
     assert "PYTHON_VERSION" in v
 
 
+def test_token_provenance_keeps_the_index_outside_the_path_code_span(tmp_path):
+    variables = generate_variables(_make_minimal_project(tmp_path))
+    assert (
+        r"| `METHOD_METAL_TERM_1` | `metallurgical_terms` | assaying | `methodology` "
+        r"| `docs/manuscript/config.yaml#gold_refinement.lexicon.metallurgical_terms`\[1\] |"
+        in variables["TOKEN_PROVENANCE_TABLE"].splitlines()
+    )
+
+
 def test_table_variables_present(tmp_path):
     root = _make_minimal_project(tmp_path)
     v = generate_variables(root)
