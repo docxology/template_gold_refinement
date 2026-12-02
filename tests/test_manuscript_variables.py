@@ -221,7 +221,18 @@ def test_real_project_security_assay_variables_present():
     assert "NIST SP 800-207" in v["SECURITY_ASSAY_TABLE"]
     assert "MITRE ATT&CK" in v["SECURITY_ASSAY_TABLE"]
     assert "Codex Security" in v["SECURITY_ASSAY_TABLE"]
+    assert "`output/reports/evidence_registry.json` and `src/security_assay.py`" in v["SECURITY_ASSAY_TABLE"]
+    assert "`infrastructure.validation.cli` evidence --fail-on-issues" in v["SECURITY_ASSAY_TABLE"]
     assert "No Codex Security or Deep Security Scan findings are claimed" in v["SECURITY_ASSAY_BOUNDARY"]
+
+
+def test_real_project_table_identifiers_can_wrap():
+    project_root = Path(__file__).resolve().parent.parent
+    variables = generate_variables(project_root)
+    assert "| Refinery execution | `GoldRefinementConfig` |" in variables["PIPELINE_PHASES_TABLE"]
+    assert "| Security assay | `gold_refinement.security_assay` |" in variables["PIPELINE_PHASES_TABLE"]
+    assert "`infrastructure.reference.citation` validate" in variables["INTEGRITY_DIMENSION_TABLE"]
+    assert "`test_all_manuscript_tokens_are_generated` fails." in variables["FAILURE_MODES_TABLE"]
 
 
 def test_real_project_authoring_obligations_table_present():
@@ -269,7 +280,7 @@ def test_figure_quality_variables_read_generated_report(tmp_path):
     assert v["FIGURE_QUALITY_PNG_COUNT"] == "1"
     assert v["FIGURE_QUALITY_SVG_COUNT"] == "1"
     assert v["FIGURE_QUALITY_REGISTRY_PARITY"] == "Yes"
-    assert "| purity_progression | yes | yes | 1800x1200 | 0.123 | 0.01234567 | pass |" in v["FIGURE_QUALITY_TABLE"]
+    assert "| `purity_progression` | yes | yes | 1800x1200 | 0.123 | 0.01234567 | pass |" in v["FIGURE_QUALITY_TABLE"]
 
 
 def test_config_hash_na_when_no_config(tmp_path):
