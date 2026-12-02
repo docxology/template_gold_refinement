@@ -2,7 +2,7 @@
 
 ## Standalone analysis and tests
 
-Install Git and uv. The project pins Python 3.13 for standalone development.
+Install Git and uv. The project pins Python 3.15 for standalone development.
 From the repository root, install the locked dependencies and run the analysis
 and coverage gate:
 
