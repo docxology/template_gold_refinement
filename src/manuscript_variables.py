@@ -84,21 +84,22 @@ import logging
 logger = logging.getLogger(__name__)
 
 _TABLE_SOURCE_REFERENCE = re.compile(
-    r"`+[^`\n]*`+|(?<!\S)(?P<path>(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.:/#-]*[A-Za-z0-9_])"
+    r"`+[^`\n]*`+|(?<!\S)(?P<reference>(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.:/#-]*[A-Za-z0-9_]"
+    r"|[A-Za-z][A-Za-z0-9]*(?:[_.][A-Za-z0-9]+)+)"
     r"(?P<index>\[[0-9]+\])?(?=$|[\s,;.)|])"
 )
 
 
 def _wrap_table_source_references(text: str) -> str:
-    """Mark bare source references as code so the PDF renderer can wrap them."""
+    """Mark bare paths and identifiers as code so they can wrap in tables."""
 
     def format_reference(match: re.Match[str]) -> str:
-        if (path := match["path"]) is None:
+        if (reference := match["reference"]) is None:
             return match[0]
         # Pandoc groups brackets in TeX code spans, which prevents the shared
         # monospace wrapper from handling the path. Keep the adjacent index literal.
         index = (match["index"] or "").replace("[", r"\[").replace("]", r"\]")
-        return f"`{path}`{index}"
+        return f"`{reference}`{index}"
 
     return _TABLE_SOURCE_REFERENCE.sub(format_reference, text)
 
@@ -158,7 +159,7 @@ def _figure_quality_table_rows(figure_quality: dict[str, Any]) -> str:
         height = int(record.get("height_px", 0) or 0)
         status = "pass" if record.get("passes_quality") else "fail"
         rows.append(
-            f"| {record.get('name', '')} "
+            f"| {_table_identifier(record.get('name', ''))} "
             f"| {'yes' if record.get('png_exists') else 'no'} "
             f"| {'yes' if record.get('svg_exists') else 'no'} "
             f"| {width}x{height} "
@@ -307,9 +308,9 @@ def _add_claim_and_evidence_variables(variables: dict[str, str], gr_config: Any,
     for phase in gr_config.pipeline_phases:
         phase_rows.append(
             f"| {phase.get('name', '')} "
-            f"| {phase.get('input_artifact', '')} "
+            f"| {_table_identifier(phase.get('input_artifact', ''))} "
             f"| {phase.get('transformation', '')} "
-            f"| {phase.get('output_artifact', '')} "
+            f"| {_table_identifier(phase.get('output_artifact', ''))} "
             f"| {phase.get('guard', '')} |"
         )
     variables["PIPELINE_PHASES_TABLE"] = _wrap_table_source_references("\n".join(phase_rows))
@@ -339,7 +340,7 @@ def _add_claim_and_evidence_variables(variables: dict[str, str], gr_config: Any,
         failure_rows.append(
             f"| {fm.get('name', '')} | {fm.get('risk', '')} | {fm.get('detection', '')} | {fm.get('mitigation', '')} |"
         )
-    variables["FAILURE_MODES_TABLE"] = "\n".join(failure_rows)
+    variables["FAILURE_MODES_TABLE"] = _wrap_table_source_references("\n".join(failure_rows))
 
     obligation_rows = []
     for ob in gr_config.authoring_obligations:
@@ -349,7 +350,7 @@ def _add_claim_and_evidence_variables(variables: dict[str, str], gr_config: Any,
     security_records = build_security_assay(gr_config)
     variables["SECURITY_ASSAY_COUNT"] = str(len(security_records))
     variables["SECURITY_ASSAY_SUMMARY"] = security_assay_summary_line(security_records)
-    variables["SECURITY_ASSAY_TABLE"] = security_assay_table_rows(security_records)
+    variables["SECURITY_ASSAY_TABLE"] = _wrap_table_source_references(security_assay_table_rows(security_records))
     variables["SECURITY_ASSAY_BOUNDARY"] = (
         "No Codex Security or Deep Security Scan findings are claimed unless a scan artifact is generated, "
         "validated, and cited."
