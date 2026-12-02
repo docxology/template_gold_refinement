@@ -7,14 +7,14 @@ All tests use real data, real computation, and real files. No `MagicMock`,
 
 ## Test categories
 
-| Category | File | Coverage |
-|----------|------|----------|
-| Purity & karat | `test_purity.py` | 97% |
-| Refinery pipeline | `test_refinery.py` | 97% |
-| Config schema | `test_config.py` | 93% |
-| Token composition | `test_composition.py` | 97% |
-| Assay validation | `test_assay.py` | 100% |
-| Manuscript variables | `test_manuscript_variables.py` | 96% |
+| Category | Tests |
+| --- | --- |
+| Purity and karat grading | [test_purity.py](../tests/test_purity.py) |
+| Refinery pipeline | [test_refinery.py](../tests/test_refinery.py) |
+| Config schema | [test_config.py](../tests/test_config.py) |
+| Token composition | [test_composition.py](../tests/test_composition.py) |
+| Assay validation | [test_assay.py](../tests/test_assay.py) |
+| Manuscript variables | [test_manuscript_variables.py](../tests/test_manuscript_variables.py) |
 
 ## Key invariants tested
 
@@ -26,7 +26,6 @@ All tests use real data, real computation, and real files. No `MagicMock`,
 
 ## Commands
 
-```bash
-uv run pytest tests/ -v
-uv run pytest tests/ --cov=src --cov-fail-under=90
-```
+Use the [locked setup and coverage command](quickstart.md#standalone-analysis-and-tests)
+to measure coverage for your checkout. The gate includes statement and branch
+coverage.
