@@ -19,11 +19,11 @@ dashboard, and figures described in [output conventions](output_conventions.md).
 
 ## Render this checkout
 
-Install Pandoc, a matching `pandoc-crossref` filter, and XeLaTeX with the required
-TeX packages. The local check used Pandoc 3.1.13, pandoc-crossref 0.3.17.1
-(built for Pandoc 3.1.13), and TeX Live 2025. See the pinned
+Install Pandoc, a `pandoc-crossref` build compiled for that Pandoc version,
+and XeLaTeX with the required TeX packages. See the pinned
 [format guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/usage/output-formats.md)
-for system requirements. The shared renderer and its manuscript hydration subprocess require Python 3.14 or newer.
+for system requirements. This recipe uses Python 3.14 in both the detached
+project copy and the separate Template renderer environment.
 
 Run these commands from a clean checkout of this project. The detached copy
 keeps regenerated files separate from the tracked release snapshots in your
@@ -46,7 +46,7 @@ uv sync --locked --extra dev --python 3.14
 uv run --no-sync --python 3.14 python scripts/refinement_analysis.py
 
 cd "$verification_dir/template"
-uv sync --locked --no-dev
+uv sync --locked --no-dev --python 3.14
 uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/template_gold_refinement
 uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/template_gold_refinement
 ```
