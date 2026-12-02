@@ -8,12 +8,9 @@
 FileNotFoundError: Analysis outputs required but missing: .../refinery_results.json
 ```
 
-**Fix:** Run the analysis first:
-```bash
-uv run python scripts/refinement_analysis.py
-```
-
-Resume the [render sequence](quickstart.md#render-this-checkout) after analysis finishes.
+Run analysis in the same checkout that the renderer will read. Follow the
+[detached render recipe](quickstart.md#render-this-checkout), which installs the
+project's locked render dependencies and builds the evidence before Stage 03.
 
 ### "Purity must increase monotonically"
 
