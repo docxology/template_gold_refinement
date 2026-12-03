@@ -57,10 +57,18 @@ companion; `output/dashboard.html` is a separate artifact owned by
 - **Registry**: `figure_registry.json` with label, path, caption per figure
 - **Measurement integrity**: captions and encodings must preserve the unit and scope of each source value; do not manufacture stagewise series from project-level aggregates
 
+## Reader copies
+
+- For the latest deposited PDF, use [Zenodo version DOI 10.5281/zenodo.20938523](https://doi.org/10.5281/zenodo.20938523).
+- For the original PDF, use the [GitHub v0.1.0 release](https://github.com/docxology/template_gold_refinement/releases/tag/v0.1.0) or the matching [Zenodo version DOI 10.5281/zenodo.20931956](https://doi.org/10.5281/zenodo.20931956).
+  Both Zenodo deposits use the version label `0.1.0`. Cite the version DOI that identifies the PDF you read.
+- The [tracked output snapshot](https://github.com/docxology/template_gold_refinement/tree/4c6cb9084d9f2f736aba5ccb433e78d7f8cd5f8e/output) includes a separate PDF, hydrated manuscript, generated figures, and validation reports.
+  Its historical artifact manifest matches 59 of 66 tracked file digests.
+  Use a fresh build and its Stage 04 report and provenance record when verifying a checkout.
+
 ## Regeneration
 
 Use the [quickstart](quickstart.md) to regenerate analysis, hydrated manuscript,
-PDF, and HTML in a fresh detached copy. The repository tracks selected release
-snapshots under `output/`, including the hydrated manuscript, generated figures,
-and validation reports. Edit the [canonical source](manuscript/README.md) and
-regenerate the artifacts through their owning stage.
+PDF, and HTML in a fresh detached copy. Edit the
+[canonical source](manuscript/README.md) and regenerate each artifact through
+its owning stage.
