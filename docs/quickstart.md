@@ -26,9 +26,10 @@ for system requirements. This recipe uses Python 3.14 in both the detached
 project copy and the separate Template renderer environment.
 
 Run these commands from a clean checkout of this project. The detached copy
-keeps regenerated files separate from the tracked release snapshots in your
-working checkout. Place the copy inside `projects/working/` so the renderer's
-hydration subprocess can read the project.
+keeps the new build separate from the tracked output snapshot. See
+[Reader copies](output_conventions.md#reader-copies) for the versioned PDFs
+and the scope of the historical manifest. Place the copy inside
+`projects/working/` so the renderer's hydration subprocess can read the project.
 
 ```bash
 project_root="$(pwd -P)"
