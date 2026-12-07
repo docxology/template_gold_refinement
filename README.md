@@ -1,5 +1,7 @@
 # Gold Refinement — Metallurgical Manuscript Composition Exemplar
 
+**Publication:** Gold Refinement — Metallurgical Manuscript Composition Exemplar — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.20931955](https://doi.org/10.5281/zenodo.20931955) · [Cite this work](CITATION.cff)
+
 > **Domain-skin variant of [`template_madlib`](https://github.com/docxology/template_madlib).**
 > This exemplar reuses the same deterministic token-injection composition core
 > as `template_madlib` (`src/composition.py`, `src/config.py`,
