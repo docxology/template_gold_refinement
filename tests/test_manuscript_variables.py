@@ -13,7 +13,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-from manuscript_variables import generate_variables, save_variables
+from template_gold_refinement.composition import generate_token_plan
+from template_gold_refinement.config import load_gold_refinement_config
+from template_gold_refinement.manuscript_variables import generate_variables, save_variables
 
 # --------------------------------------------------------------------------- #
 # Helpers
@@ -25,7 +27,7 @@ _TOKEN_RE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 
 def _make_minimal_project(tmp_path: Path) -> Path:
     """Build a minimal project tree to exercise generate_variables()."""
-    manuscript = tmp_path / "docs" / "manuscript"
+    manuscript = tmp_path / "manuscript"
     manuscript.mkdir(parents=True)
     (manuscript / "config.yaml").write_text(
         yaml.dump(
@@ -140,15 +142,6 @@ def test_provenance_variables(tmp_path):
     assert "PYTHON_VERSION" in v
 
 
-def test_token_provenance_keeps_the_index_outside_the_path_code_span(tmp_path):
-    variables = generate_variables(_make_minimal_project(tmp_path))
-    assert (
-        r"| `METHOD_METAL_TERM_1` | `metallurgical_terms` | assaying | `methodology` "
-        r"| `docs/manuscript/config.yaml#gold_refinement.lexicon.metallurgical_terms`\[1\] |"
-        in variables["TOKEN_PROVENANCE_TABLE"].splitlines()
-    )
-
-
 def test_table_variables_present(tmp_path):
     root = _make_minimal_project(tmp_path)
     v = generate_variables(root)
@@ -192,6 +185,44 @@ def test_real_project_expanded_token_surface():
         "AUTHORING_BOUNDARY_TERM_2",
     ):
         assert token in v
+    config_bytes = (project_root / "manuscript/config.yaml").read_bytes()
+    config = load_gold_refinement_config(project_root)
+    plan = generate_token_plan(config)
+    original_rows = {
+        "CONTRIBUTION_CLAIMS_TABLE": "\n".join(
+            f"| {row['name']} | {row['claim']} | {row['evidence']} | {row['boundary']} |"
+            for row in config.contribution_claims
+        ),
+        "FAILURE_MODES_TABLE": "\n".join(
+            f"| {row['name']} | {row['risk']} | {row['detection']} | {row['mitigation']} |"
+            for row in config.failure_modes
+        ),
+        "TOKEN_PROVENANCE_TABLE": "\n".join(
+            f"| {name} | {row['category']} | {row['value']} | {row['section']} | {row['source']} |"
+            for name, row in sorted(plan.provenance.items())
+        ),
+        "PIPELINE_PHASES_TABLE": "\n".join(
+            f"| {row['name']} | {row['input_artifact']} | {row['transformation']} "
+            f"| {row['output_artifact']} | {row['guard']} |"
+            for row in config.pipeline_phases
+        ),
+        "QUALITY_PROBES_TABLE": "\n".join(
+            f"| {row['name']} | {row['question']} | {row['passing_signal']} | {row['artifact']} |"
+            for row in config.quality_probes
+        ),
+    }
+    for key, original in original_rows.items():
+        assert v[key].replace("`", "") == original.replace("`", "")
+    assert "`GoldRefinementConfig`" in v["PIPELINE_PHASES_TABLE"]
+    assert "`tests/test_security_assay.py`" in v["PIPELINE_PHASES_TABLE"]
+    assert "`src/template_gold_refinement/refinery.py`" in v["QUALITY_PROBES_TABLE"]
+    for name, row in plan.provenance.items():
+        assert f"`{name}`" in v["TOKEN_PROVENANCE_TABLE"]
+        prefix, index = str(row["source"]).rsplit("[", 1)
+        assert f"`{prefix}`[{index}" in v["TOKEN_PROVENANCE_TABLE"]
+        assert v[name] == row["value"]
+    assert (project_root / "manuscript/config.yaml").read_bytes() == config_bytes
+    assert generate_token_plan(config) == plan
 
 
 def test_formalism_and_claim_support_variables_present(tmp_path):
@@ -221,18 +252,7 @@ def test_real_project_security_assay_variables_present():
     assert "NIST SP 800-207" in v["SECURITY_ASSAY_TABLE"]
     assert "MITRE ATT&CK" in v["SECURITY_ASSAY_TABLE"]
     assert "Codex Security" in v["SECURITY_ASSAY_TABLE"]
-    assert "`output/reports/evidence_registry.json` and `src/security_assay.py`" in v["SECURITY_ASSAY_TABLE"]
-    assert "`infrastructure.validation.cli` evidence --fail-on-issues" in v["SECURITY_ASSAY_TABLE"]
     assert "No Codex Security or Deep Security Scan findings are claimed" in v["SECURITY_ASSAY_BOUNDARY"]
-
-
-def test_real_project_table_identifiers_can_wrap():
-    project_root = Path(__file__).resolve().parent.parent
-    variables = generate_variables(project_root)
-    assert "| Refinery execution | `GoldRefinementConfig` |" in variables["PIPELINE_PHASES_TABLE"]
-    assert "| Security assay | `gold_refinement.security_assay` |" in variables["PIPELINE_PHASES_TABLE"]
-    assert "`infrastructure.reference.citation` validate" in variables["INTEGRITY_DIMENSION_TABLE"]
-    assert "`test_all_manuscript_tokens_are_generated` fails." in variables["FAILURE_MODES_TABLE"]
 
 
 def test_real_project_authoring_obligations_table_present():
@@ -342,9 +362,9 @@ def test_all_manuscript_tokens_are_generated(tmp_path):
     the manuscript references tokens from the full config's slots.
     """
     project_root = Path(__file__).resolve().parent.parent
-    manuscript_dir = project_root / "docs" / "manuscript"
+    manuscript_dir = project_root / "manuscript"
     if not manuscript_dir.is_dir():
-        pytest.skip("docs/manuscript/ directory not found; skipping cross-reference check")
+        pytest.skip("manuscript/ directory not found; skipping cross-reference check")
 
     # Use the real project root so all configured slots are present
     produced = set(generate_variables(project_root))

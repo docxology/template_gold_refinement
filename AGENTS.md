@@ -7,24 +7,26 @@ manuscript composition via mega-madlib token injection.
 
 | Surface | Source of truth |
 | --- | --- |
-| Refinery stages and purity targets | `src/refinery.py` |
-| Karat grading and purity computation | `src/purity.py` |
-| Mega-madlib config schema | `src/config.py` |
-| Token selection (deterministic digest) | `src/composition.py` |
-| Source-owned equation registry | `src/formalisms.py` |
-| Scientific-integrity dimensions and evidence tiers | `src/integrity.py` |
+| Refinery stages and purity targets | `src/template_gold_refinement/refinery.py` |
+| Karat grading and purity computation | `src/template_gold_refinement/purity.py` |
+| Mega-madlib config schema | `src/template_gold_refinement/config.py` |
+| Token selection (deterministic digest) | `src/template_gold_refinement/composition.py` |
+| Source-owned equation registry | `src/template_gold_refinement/formalisms.py` |
+| Scientific-integrity dimensions and evidence tiers | `src/template_gold_refinement/integrity.py` |
 | Figure specs, layouts, SVG output, and quality report | `src/figures/` (`FIGURE_SPECS` in `_common.py`) |
-| Manuscript variable map | `src/manuscript_variables.py` |
-| Claim-vs-evidence assay (the assaying stage) | `src/assay.py` |
-| Evidence registry: cross-checks contribution claims against sources | `src/evidence.py` |
-| Domain adapter profile (remap domain metrics onto the purity scale) | `src/domain_adapter.py` |
-| Secure-pipeline policy: steganography and LLM review gating | `src/pipeline_policy.py` |
-| Interactive HTML dashboard | `src/dashboard.py` |
-| Security assay records and summary | `src/security_assay.py` |
-| Shared boolean coercion helper | `src/coercion.py` |
-| Shared parsing and I/O helpers | `src/parsing.py` |
-| Cover visualization (matplotlib composite figure) | `src/cover_visualization.py` |
-| Experiment parameters and metadata | `docs/manuscript/config.yaml` |
+| Manuscript variable map | `src/template_gold_refinement/manuscript_variables.py` |
+| Claim-vs-evidence assay (the assaying stage) | `src/template_gold_refinement/assay.py` |
+| Evidence registry: cross-checks contribution claims against sources | `src/template_gold_refinement/evidence.py` |
+| Domain adapter profile (remap domain metrics onto the purity scale) | `src/template_gold_refinement/domain_adapter.py` |
+| Secure-pipeline policy: steganography and LLM review gating | `src/template_gold_refinement/pipeline_policy.py` |
+| Interactive HTML dashboard | `src/template_gold_refinement/dashboard.py` |
+| Security assay records and summary | `src/template_gold_refinement/security_assay.py` |
+| Bounded analogy predicate and negative control | `src/template_gold_refinement/analogy_boundary.py` |
+| Transmission bookend validation | `src/template_gold_refinement/transmission.py` |
+| Shared boolean coercion helper | `src/template_gold_refinement/coercion.py` |
+| Shared parsing and I/O helpers | `src/template_gold_refinement/parsing.py` |
+| Cover visualization (matplotlib composite figure) | `src/template_gold_refinement/cover_visualization.py` |
+| Experiment parameters and metadata | `manuscript/config.yaml` |
 | Open follow-up scope | `TODO.md` |
 
 Generated counts and claim numbers belong in `output/data/manuscript_variables.json`
@@ -35,8 +37,8 @@ and hydrated manuscript output, not in hand-authored prose.
 | Surface | Rule |
 | --- | --- |
 | `src/` | Domain logic only. Refinery, purity, config, composition, and variable generation here. Do not import `infrastructure.*`. |
-| `scripts/` | Thin orchestrators. They may put repo/project paths on `sys.path`, call `src/`, and delegate manuscript injection to shared infrastructure. |
-| `docs/manuscript/` | Token shells plus metadata. Section prose, titles, and tables must resolve from generated variables. |
+| `scripts/` | Thin orchestrators. They may put repo/project paths on `sys.path`, call `src/`, and delegate manuscript injection to the declared platform SDK. Domain `src/` remains SDK-free. |
+| `manuscript/` | Token shells plus metadata. Section prose, titles, and tables must resolve from generated variables. |
 | `tests/` | Real config/data/files only; no mocks. |
 | `output/` | Regeneratable artifacts. Never hand-edit generated Markdown, PDFs, reports, or figures; update the source owner and rerun the pipeline. |
 
@@ -44,7 +46,7 @@ and hydrated manuscript output, not in hand-authored prose.
 
 All 12 public figure labels are owned by `src/figures/_common.py::FIGURE_SPECS` (re-exported from `src/figures/__init__.py`).
 Each spec must declare `name`, `label`, `path`, `svg_path`, `caption`,
-`generated_by`, `data_sources`, `visual_encoding`, and `alt_text`. `generate_all_figures()`
+`generated_by`, `data_sources`, and `visual_encoding`. `generate_all_figures()`
 must write PNG and SVG companions plus `output/figures/figure_registry.json`
 and `output/reports/figure_quality_report.json`.
 
@@ -70,34 +72,38 @@ numbers.
 
 ## Edit Rules
 
-- Add vocabulary in `docs/manuscript/config.yaml` under `gold_refinement.lexicon`.
-- Add refinement stages or modify purity targets in `src/refinery.py` and
-  `src/purity.py` together — purity must increase monotonically across stages.
-- Change `src/config.py` only when the schema changes, and cover new validation
+- Add vocabulary in `manuscript/config.yaml` under `gold_refinement.lexicon`.
+- Add refinement stages or modify purity targets in `src/template_gold_refinement/refinery.py` and
+  `src/template_gold_refinement/purity.py` together — purity must increase monotonically across stages.
+- Change `src/template_gold_refinement/config.py` only when the schema changes, and cover new validation
   behavior in `tests/test_config.py`.
 - Keep manuscript figures behind generated figure-group variables.
 - Add or rename figures only by editing `FIGURE_SPECS`, generator functions,
   manuscript variables, and registry/quality tests together.
-- Add equation-backed claims through `src/formalisms.py`, not by hand-numbering
+- Add equation-backed claims through `src/template_gold_refinement/formalisms.py`, not by hand-numbering
   equations in manuscript prose.
-- Add integrity claims through `src/integrity.py` and the claim ledger before
+- Add integrity claims through `src/template_gold_refinement/integrity.py` and the claim ledger before
   strengthening manuscript language.
 - Add new manuscript placeholders only after adding variables in
-  `src/manuscript_variables.py` and coverage in `tests/test_manuscript_variables.py`.
+  `src/template_gold_refinement/manuscript_variables.py` and coverage in `tests/test_manuscript_variables.py`.
 - Regenerate output through Stages 02-05 after source or config edits.
 
 ## Verification
 
 ```bash
-uv run pytest tests/ --cov=src --cov-fail-under=90
-uv run python scripts/refinement_analysis.py
+uv run pytest projects/templates/template_gold_refinement/tests/ \
+  --cov=projects/templates/template_gold_refinement/src --cov-fail-under=90
+uv run python scripts/pipeline/stage_02_analysis.py --project templates/template_gold_refinement
+uv run python scripts/pipeline/stage_03_render.py --project templates/template_gold_refinement
+uv run python scripts/pipeline/stage_04_validate.py --project templates/template_gold_refinement
+uv run python -m infrastructure.validation.cli prerender \
+  projects/templates/template_gold_refinement/manuscript --repo-root .
+uv run python -m infrastructure.validation.cli evidence \
+  projects/templates/template_gold_refinement \
+  --manuscript-dir projects/templates/template_gold_refinement/manuscript \
+  --fail-on-issues
 ```
 
-Inside the template monorepo the same project is additionally checked by the
-shared stages and validators (`scripts/pipeline/stage_02_analysis.py` …
-`stage_04_validate.py`, `python -m infrastructure.validation.cli
-prerender|evidence`); those commands need the monorepo's `infrastructure/`
-package and do not run in this standalone repository.
 
 ## Agent skill
 
@@ -108,9 +114,6 @@ quick reference commands, and pitfalls.
 
 ## Parent Docs
 
-Monorepo-relative (these paths exist only in the template monorepo checkout,
-not in this standalone mirror):
-
-- Template root: [`../../../AGENTS.md`](https://github.com/docxology/template/blob/main/AGENTS.md)
-- Publishing guide: [`../../../docs/guides/publishing-guide.md`](https://github.com/docxology/template/blob/main/docs/guides/publishing-guide.md) · Publishing module reference: [`../../../infrastructure/publishing/README.md`](https://github.com/docxology/template/blob/main/infrastructure/publishing/README.md) · Zenodo DOI strategy: [`../../../docs/guides/zenodo-doi-strategy.md`](https://github.com/docxology/template/blob/main/docs/guides/zenodo-doi-strategy.md) · Archival targets: [`../../../docs/maintenance/archival-targets.md`](https://github.com/docxology/template/blob/main/docs/maintenance/archival-targets.md)
-- Memory and decision records: [`../../../docs/rules/memory_and_decision_records.md`](https://github.com/docxology/template/blob/main/docs/rules/memory_and_decision_records.md)
+- Template root: [`../../../AGENTS.md`](../../../AGENTS.md)
+- Publishing guide: [`../../../docs/guides/publishing-guide.md`](../../../docs/guides/publishing-guide.md) · Publishing module reference: [`../../../infrastructure/publishing/README.md`](../../../infrastructure/publishing/README.md) · Zenodo DOI strategy: [`../../../docs/guides/zenodo-doi-strategy.md`](../../../docs/guides/zenodo-doi-strategy.md) · Archival targets: [`../../../docs/maintenance/archival-targets.md`](../../../docs/maintenance/archival-targets.md)
+- Memory and decision records: [`../../../docs/rules/memory_and_decision_records.md`](../../../docs/rules/memory_and_decision_records.md)
