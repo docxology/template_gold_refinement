@@ -20,19 +20,6 @@ import matplotlib
 import networkx as nx
 import numpy as np
 
-try:
-    from ..parsing import load_json_object as _load_json_object  # noqa: F401
-except ImportError:  # pragma: no cover - flat-layout fallback
-    import json
-
-    def _load_json_object(path: Path) -> dict[str, Any]:
-        if not path.exists():
-            return {}
-        with path.open("r", encoding="utf-8") as handle:
-            data = json.load(handle)
-        return data if isinstance(data, dict) else {}
-
-
 matplotlib.use("Agg")  # headless-safe before pyplot import
 import matplotlib.image as mpimg
 import matplotlib.pyplot as plt
@@ -57,10 +44,10 @@ class FigureSpec:
     label: str
     path: str
     caption: str
+    alt_text: str
     generated_by: str
     data_sources: tuple[str, ...]
     visual_encoding: str
-    alt_text: str
 
     @property
     def svg_path(self) -> str:
@@ -80,126 +67,174 @@ FIGURE_SPECS: tuple[FigureSpec, ...] = (
         "fig:purity_progression",
         "purity_progression.png",
         "Purity progression across the five refinery stages from ore (9K) to nine-nines certification.",
+        (
+            "Bars and a cumulative line rise monotonically across ore, smelting, assaying, "
+            "cupellation, and certification, ending at nine-nines purity."
+        ),
         "src/figures/charts.py::generate_purity_progression",
-        ("src/refinery.py::run_refinery", "src/purity.py::purity_to_nines"),
+        (
+            "src/template_gold_refinement/refinery.py::run_refinery",
+            "src/template_gold_refinement/purity.py::purity_to_nines",
+        ),
         "bars encode stage gain; line encodes cumulative purity; inset encodes nines gained",
-        alt_text="Bars show purity gains at each stage, a line shows cumulative purity, and an inset shows progress measured in nines.",
     ),
     FigureSpec(
         "karat_grading",
         "fig:karat_grading",
         "karat_grading.png",
         "Gold karat grading scale (9K–24K + nine-nines) with refinery stage markers.",
+        (
+            "A horizontal purity scale spans 9K through 24K and 99.999 percent, with markers "
+            "showing where each successive refinery stage lands."
+        ),
         "src/figures/charts.py::generate_karat_grading_chart",
-        ("src/purity.py::KARAT_GRADES", "src/refinery.py::run_refinery"),
+        (
+            "src/template_gold_refinement/purity.py::KARAT_GRADES",
+            "src/template_gold_refinement/refinery.py::run_refinery",
+        ),
         "horizontal threshold bands with refinery-stage markers",
-        alt_text="Refinery stage markers move from the 9K band toward 24K and finally reach the nine-nines certification band.",
     ),
     FigureSpec(
         "token_density",
         "fig:token_density",
         "token_density.png",
         "Mega-madlib token distribution across manuscript sections and lexicon categories.",
+        (
+            "Ordered bars compare the number of injected manuscript tokens across sections "
+            "and lexicon categories, exposing where the template concentrates configurable prose."
+        ),
         "src/figures/charts.py::generate_token_density_chart",
-        ("output/reports/token_plan.json", "src/composition.py::generate_token_plan"),
+        ("output/reports/token_plan.json", "src/template_gold_refinement/composition.py::generate_token_plan"),
         "ordered bars encode token counts by section and lexicon category",
-        alt_text="Paired bar charts compare how many deterministic tokens are assigned to manuscript sections and lexicon categories.",
     ),
     FigureSpec(
         "provenance_sankey",
         "fig:provenance_sankey",
         "provenance_sankey.png",
         "Provenance trace: ore → stages → certification purity flow.",
+        (
+            "A directed left-to-right flow links ore through four refining stages to certification; "
+            "edge widths increase with each stage's purity gain."
+        ),
         "src/figures/diagrams.py::generate_provenance_sankey",
-        ("src/refinery.py::run_refinery",),
+        ("src/template_gold_refinement/refinery.py::run_refinery",),
         "directed stage graph with edge widths proportional to purity gain",
-        alt_text="Arrows trace the ordered flow from ore to certification. Wider arrows indicate larger gains in purity.",
     ),
     FigureSpec(
         "purity_claim_scatter",
         "fig:purity_claim_scatter",
         "purity_claim_scatter.png",
         "Stage purity plotted against the single project-level claim-support assay.",
+        (
+            "Five stage points progress rightward with increasing purity while sharing one vertical "
+            "claim-support value, separating stage refinement from the project-level evidence assay."
+        ),
         "src/figures/diagrams.py::generate_purity_claim_scatter",
-        ("output/reports/claim_support_registry.json", "src/refinery.py::run_refinery"),
+        ("output/reports/claim_support_registry.json", "src/template_gold_refinement/refinery.py::run_refinery"),
         "x positions encode stage output purity; the shared y position encodes the project-level claim-support rate",
-        alt_text="Each stage has a different purity on the horizontal axis. All stages share one vertical coordinate because claim support is measured for the project as a whole.",
     ),
     FigureSpec(
         "token_heatmap",
         "fig:token_heatmap",
         "token_heatmap.png",
         "Token selection heatmap: seed × category → selected index.",
+        (
+            "A heatmap crosses deterministic seeds with lexicon categories; each cell color and label "
+            "identify the selected inventory index for that seed-category pair."
+        ),
         "src/figures/diagrams.py::generate_token_heatmap",
-        ("docs/manuscript/config.yaml#gold_refinement.lexicon", "src/composition.py::generate_token_plan"),
+        (
+            "manuscript/config.yaml#gold_refinement.lexicon",
+            "src/template_gold_refinement/composition.py::generate_token_plan",
+        ),
         "heatmap cells encode deterministic selected inventory index across seeds",
-        alt_text="The grid shows the lexicon item index chosen by each combination of seed and category.",
     ),
     FigureSpec(
         "integrity_gate_matrix",
         "fig:integrity_gate_matrix",
         "integrity_gate_matrix.png",
         "Integrity-gate matrix linking audit rules to tests, manuscript surfaces, and generated artifacts.",
+        (
+            "Rows of integrity rules cross columns for tests, manuscript, and artifacts; categorical "
+            "cells distinguish missing, partial, and complete gate coverage."
+        ),
         "src/figures/diagrams.py::generate_integrity_gate_matrix",
-        ("docs/manuscript/config.yaml#gold_refinement.audit_rules",),
+        ("manuscript/config.yaml#gold_refinement.audit_rules",),
         "categorical matrix encodes missing, partial, and full coverage by gate surface",
-        alt_text="Rows represent audit rules. Cells show whether tests, manuscript sections, and generated artifacts provide full, partial, or missing coverage.",
     ),
     FigureSpec(
         "formalism_traceability",
         "fig:formalism_traceability",
         "formalism_traceability.png",
         "Formalism traceability from source-owned equation identifiers to source evidence.",
+        (
+            "A bipartite network connects each named formalism to its equation label and then to the "
+            "source module that owns the supporting definition."
+        ),
         "src/figures/diagrams.py::generate_formalism_traceability",
-        ("src/formalisms.py::FORMALISMS",),
+        ("src/template_gold_refinement/formalisms.py::FORMALISMS",),
         "bipartite graph links formalisms to equation labels and source owners",
-        alt_text="A two-sided graph connects each named formalism to its equation label and source owner.",
     ),
     FigureSpec(
         "implementation_circuit",
         "fig:implementation_circuit",
         "implementation_circuit.png",
         "Implementation circuit from config-owned ore through generated manuscript artifacts and validation feedback.",
+        (
+            "A layered directed graph routes configuration and source modules into generated data, figures, "
+            "and manuscript artifacts, then through validation feedback to publication."
+        ),
         "src/figures/diagrams.py::generate_implementation_circuit",
         (
-            "docs/manuscript/config.yaml",
-            "src/refinery.py",
-            "src/composition.py",
-            "src/formalisms.py",
+            "manuscript/config.yaml",
+            "src/template_gold_refinement/refinery.py",
+            "src/template_gold_refinement/composition.py",
+            "src/template_gold_refinement/formalisms.py",
             "src/figures/diagrams.py",
         ),
         "directed graph encodes source, generated, validation, and publication layers",
-        alt_text="Arrows connect authored configuration and project code to generated artifacts, validation checks, and published outputs.",
     ),
     FigureSpec(
         "claim_evidence_assay",
         "fig:claim_evidence_assay",
         "claim_evidence_assay.png",
         "Claim-evidence assay showing supported contribution claims, evidence surfaces, and boundary classifications.",
+        (
+            "Support bars summarize each contribution claim while a companion topology links claims to concrete "
+            "evidence surfaces and explicit boundary classifications."
+        ),
         "src/figures/diagrams.py::generate_claim_evidence_assay",
-        ("docs/manuscript/config.yaml#gold_refinement.contribution_claims", "src/evidence.py::build_evidence_registry"),
+        (
+            "manuscript/config.yaml#gold_refinement.contribution_claims",
+            "src/template_gold_refinement/evidence.py::build_evidence_registry",
+        ),
         "support bars plus claim to evidence to boundary graph topology",
-        alt_text="Bars summarize support for contribution claims. A graph links the claims to their evidence and the boundaries on their interpretation.",
     ),
     FigureSpec(
         "integrity_risk_matrix",
         "fig:integrity_risk_matrix",
         "integrity_risk_matrix.png",
         "Scientific-integrity risk matrix plotting severity, detectability, residual risk, and owning evidence surface.",
+        (
+            "A scatter matrix positions integrity risks by severity and detectability; marker size encodes residual "
+            "risk and color identifies the evidence-source tier."
+        ),
         "src/figures/diagrams.py::generate_integrity_risk_matrix",
-        ("src/integrity.py::build_integrity_dimensions",),
+        ("src/template_gold_refinement/integrity.py::build_integrity_dimensions",),
         "scatter positions encode severity and detectability; marker size encodes residual risk; color encodes source tier",
-        alt_text="Points plot severity against detectability. Larger points indicate greater residual risk, and colors identify evidence tiers.",
     ),
     FigureSpec(
         "evidence_tier_ladder",
         "fig:evidence_tier_ladder",
         "evidence_tier_ladder.png",
         "Evidence-tier ladder summarizing source tiers available to the shared template evidence registry.",
+        (
+            "Ordered horizontal bars form a ladder from weaker to stronger evidence-source tiers, with each bar "
+            "annotated by its registry count and percentage."
+        ),
         "src/figures/diagrams.py::generate_evidence_tier_ladder",
-        ("output/reports/evidence_registry.json", "src/integrity.py::build_evidence_tiers"),
+        ("output/reports/evidence_registry.json", "src/template_gold_refinement/integrity.py::build_evidence_tiers"),
         "ordered horizontal bars encode counts and percentages by evidence source tier",
-        alt_text="Horizontal bars compare counts and percentages across the evidence tiers available to the template registry.",
     ),
 )
 
@@ -241,9 +276,22 @@ def _render_digraph_figure(
     header_labels: tuple[tuple[float, float, str], ...] | None = None,
     footer_text: str | None = None,
     title_pad: float = 18,
+    edge_curvatures: dict[tuple[str, str], float] | None = None,
+    axis_bounds: tuple[float, float, float, float] | None = None,
 ) -> Path:
     fig, ax = plt.subplots(figsize=figsize)
-    _draw_labeled_digraph(ax, graph, positions, node_size=node_size, edge_widths=edge_widths, font_size=font_size)
+    _draw_labeled_digraph(
+        ax,
+        graph,
+        positions,
+        node_size=node_size,
+        edge_widths=edge_widths,
+        font_size=font_size,
+        edge_curvatures=edge_curvatures,
+    )
+    if axis_bounds is not None:
+        ax.set_xlim(axis_bounds[0], axis_bounds[1])
+        ax.set_ylim(axis_bounds[2], axis_bounds[3])
     ax.set_title(title, fontsize=14, pad=title_pad)
     if header_labels:
         for x_pos, y_pos, label in header_labels:
@@ -251,7 +299,16 @@ def _render_digraph_figure(
     if subtitle:
         ax.text(0.5, -0.14, subtitle, transform=ax.transAxes, ha="center", va="center", fontsize=8.5, color="#334155")
     if footer_text:
-        ax.text(0.50, 0.04, footer_text, ha="center", va="center", fontsize=8.5, color="#334155")
+        ax.text(
+            0.50,
+            -0.14,
+            fill(footer_text, width=85),
+            transform=ax.transAxes,
+            ha="center",
+            va="top",
+            fontsize=8.5,
+            color="#334155",
+        )
     return _save_figure(fig, output_dir / filename)
 
 
@@ -347,7 +404,7 @@ def purity_nines_values(purities: list[float] | tuple[float, ...]) -> list[float
 
 
 def _short_label(value: str, *, width: int = 18) -> str:
-    return fill(value, width=width)
+    return "\n".join(fill(line, width=width) for line in value.split("\n"))
 
 
 def _source_display_label(value: str) -> str:
@@ -368,6 +425,7 @@ def _draw_labeled_digraph(
     node_size: int = 1900,
     edge_widths: list[float] | None = None,
     font_size: float = 7.5,
+    edge_curvatures: dict[tuple[str, str], float] | None = None,
 ) -> None:
     node_colors = [
         NODE_TYPE_COLORS.get(str(graph.nodes[node].get("kind", "source")), "#94a3b8") for node in graph.nodes
@@ -383,29 +441,47 @@ def _draw_labeled_digraph(
         linewidths=0.8,
         alpha=0.94,
     )
-    nx.draw_networkx_edges(
-        graph,
-        positions,
-        ax=ax,
-        arrows=True,
-        arrowstyle="-|>",
-        arrowsize=14,
-        width=edge_widths or 1.4,
-        edge_color="#475569",
-        connectionstyle="arc3,rad=0.05",
-    )
-    nx.draw_networkx_labels(graph, positions, labels=labels, ax=ax, font_size=font_size, font_color="#111827")
+    for index, edge in enumerate(graph.edges):
+        curvature = (edge_curvatures or {}).get(edge, 0.05)
+        nx.draw_networkx_edges(
+            graph,
+            positions,
+            edgelist=[edge],
+            ax=ax,
+            arrows=True,
+            arrowstyle="-|>",
+            arrowsize=14,
+            node_size=node_size,
+            width=edge_widths[index] if edge_widths else 1.4,
+            edge_color="#475569",
+            connectionstyle=f"arc3,rad={curvature}",
+        )
+    for node, label in labels.items():
+        nx.draw_networkx_labels(
+            graph,
+            positions,
+            labels={node: label},
+            ax=ax,
+            font_size=font_size,
+            clip_on=False,
+            font_color=(
+                "white" if graph.nodes[node].get("kind") in {"source", "formalism", "publication"} else "#111827"
+            ),
+        )
     edge_labels = {
         (source, target): str(data.get("label", ""))
         for source, target, data in graph.edges(data=True)
         if data.get("label")
     }
-    if edge_labels:
+    for edge, label in edge_labels.items():
+        curvature = (edge_curvatures or {}).get(edge, 0.05)
         nx.draw_networkx_edge_labels(
             graph,
             positions,
-            edge_labels=edge_labels,
+            edge_labels={edge: label},
             ax=ax,
+            node_size=node_size,
+            connectionstyle=f"arc3,rad={curvature}",
             font_size=max(6.0, font_size - 1.0),
             font_color="#334155",
             rotate=False,

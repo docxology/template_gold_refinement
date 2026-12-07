@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from pipeline_policy import llm_review_gate_reason, llm_review_is_enabled, load_pipeline_policy
+from template_gold_refinement.pipeline_policy import llm_review_gate_reason, llm_review_is_enabled, load_pipeline_policy
 
 
 def _write_policy_config(tmp_path: Path, *, llm_enabled: bool = False) -> Path:
-    manuscript = tmp_path / "docs" / "manuscript"
+    manuscript = tmp_path / "manuscript"
     manuscript.mkdir(parents=True, exist_ok=True)
     (manuscript / "config.yaml").write_text(
         yaml.dump(
@@ -59,6 +59,15 @@ def test_load_pipeline_policy_reads_steganography_and_llm(tmp_path):
     assert policy.llm_reviews.requires_ollama is True
     assert policy.llm_reviews.requires_explicit_opt_in is True
 
+    config_path = root / "manuscript" / "config.yaml"
+    canonical = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    for key in ("overlays", "barcodes", "metadata", "hashing", "encryption"):
+        malformed = dict(canonical)
+        malformed["steganography"] = {**canonical["steganography"], key: False}
+        config_path.write_text(yaml.safe_dump(malformed), encoding="utf-8")
+        with pytest.raises(ValueError, match=r"canonical \*_enabled fields"):
+            load_pipeline_policy(root)
+
 
 def test_llm_review_gating_requires_ollama_and_opt_in(tmp_path):
     root = _write_policy_config(tmp_path, llm_enabled=True)
@@ -90,7 +99,7 @@ def test_string_boolean_values_are_parsed_strictly(tmp_path):
 
 
 def test_invalid_string_boolean_raises(tmp_path):
-    manuscript = tmp_path / "docs" / "manuscript"
+    manuscript = tmp_path / "manuscript"
     manuscript.mkdir(parents=True)
     (manuscript / "config.yaml").write_text(
         yaml.dump({"steganography": {"enabled": "definitely"}}),

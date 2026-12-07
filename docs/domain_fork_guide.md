@@ -22,7 +22,7 @@ This exemplar is designed to be forked, but only after the analogy is remapped t
 
 ## Domain adapter pattern
 
-Use `src/domain_adapter.py` as the translation layer:
+Use `src/template_gold_refinement/domain_adapter.py` as the translation layer:
 
 - `domain_profile.yaml` owns the stage map, metric weights, and boundary notes.
 - `load_domain_profile()` reads the profile from disk.
@@ -33,12 +33,12 @@ The profile should be rewritten, not merely renamed, when the fork changes domai
 
 ## Secure pipeline and optional review gates
 
-The gold-refinement exemplar now carries two explicit policy surfaces in `docs/manuscript/config.yaml`:
+The gold-refinement exemplar now carries two explicit policy surfaces in `manuscript/config.yaml`:
 
 - `steganography:` for secure PDF post-processing
 - `llm.reviews:` for optional review generation when Ollama is available and the run is explicitly opted in
 
-Use `src/pipeline_policy.py` to evaluate those gates. The secure-pipeline profile should stay declarative so a fork can tell, before execution, whether the pipeline is meant to watermark, seal, or encrypt outputs.
+Use `src/template_gold_refinement/pipeline_policy.py` to evaluate those gates. The secure-pipeline profile should stay declarative so a fork can tell, before execution, whether the pipeline is meant to watermark, seal, or encrypt outputs.
 
 ## Analogy boundary
 
@@ -52,7 +52,7 @@ Keep these non-claims explicit:
 
 ## Checklist
 
-- Update `docs/manuscript/config.yaml` with the new domain lexicon and stage map.
+- Update `manuscript/config.yaml` with the new domain lexicon and stage map.
 - Update `contribution_claims` with domain-owned evidence pointers.
 - Replace or extend the adapter profile before reusing certification language.
 - Keep a source-owned validator for the domain's failure modes.

@@ -3,8 +3,10 @@
 .ruff_cache/
 __pycache__/
 *.pyc
-*.egg-info/
-build/
-dist/
 .codegraph/
 .leann/
+# Local artifacts (aligned with template_textbook convention)
+htmlcov/
+coverage_project.json
+.DS_Store
+.mypy_cache/

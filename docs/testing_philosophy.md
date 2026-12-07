@@ -7,14 +7,19 @@ All tests use real data, real computation, and real files. No `MagicMock`,
 
 ## Test categories
 
-| Category | Tests |
-| --- | --- |
-| Purity and karat grading | [test_purity.py](../tests/test_purity.py) |
-| Refinery pipeline | [test_refinery.py](../tests/test_refinery.py) |
-| Config schema | [test_config.py](../tests/test_config.py) |
-| Token composition | [test_composition.py](../tests/test_composition.py) |
-| Assay validation | [test_assay.py](../tests/test_assay.py) |
-| Manuscript variables | [test_manuscript_variables.py](../tests/test_manuscript_variables.py) |
+The suite covers: purity/karat grading (`test_purity.py`), the refinery
+pipeline (`test_refinery.py`, `test_property_monotonicity.py`), config schema
+(`test_config.py`, `test_negative_controls.py`), token composition
+(`test_composition.py`), assay and evidence validation (`test_assay.py`,
+`test_evidence.py`), manuscript variables
+(`test_manuscript_variables.py`), figures and registries (`test_figures.py`,
+`test_figures_submodules.py`, `test_registry_integrity.py`), and the
+dashboard/policy/cover/security/boundary surfaces. The full file map with
+coverage areas lives in [`../tests/AGENTS.md`](../tests/AGENTS.md).
+
+Live test count and achieved coverage are generated — see
+[`docs/_generated/COUNTS.md`](../../../../docs/_generated/COUNTS.md); do not
+copy measured percentages into this file.
 
 ## Key invariants tested
 
@@ -26,6 +31,8 @@ All tests use real data, real computation, and real files. No `MagicMock`,
 
 ## Commands
 
-Use the [locked setup and coverage command](quickstart.md#standalone-analysis-and-tests)
-to measure coverage for your checkout. The gate includes statement and branch
-coverage.
+```bash
+uv run pytest projects/templates/template_gold_refinement/tests/ -v
+uv run pytest projects/templates/template_gold_refinement/tests/ \
+  --cov=projects/templates/template_gold_refinement/src --cov-fail-under=90
+```
