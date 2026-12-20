@@ -110,7 +110,7 @@ The root-local recipe preserves the
 ```bash
 : "${TEMPLATE_SDK_WHEEL:?Set the absolute path to the genuine matching SDK wheel}"
 uv venv --python 3.14 .venv
-uv pip install --python .venv/bin/python "$TEMPLATE_SDK_WHEEL" ".[dev]"
+uv pip install --no-sources --python .venv/bin/python "$TEMPLATE_SDK_WHEEL" ".[dev]"
 
 # First local artifacts, then SDK-backed manuscript hydration
 .venv/bin/python scripts/refinement_analysis.py
