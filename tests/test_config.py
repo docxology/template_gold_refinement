@@ -6,6 +6,8 @@ import pytest
 import yaml
 from pathlib import Path
 
+from infrastructure.core.project_paths import resolve_source_manuscript_dir
+
 from template_gold_refinement.config import (
     COMPOSITION_DEPTHS,
     DEFAULT_SECTION_TITLES,
@@ -61,7 +63,7 @@ class TestLoadConfig:
 
     def test_project_configured_rows_survive_parsing(self):
         project_root = Path(__file__).resolve().parent.parent
-        config_path = project_root / "manuscript" / "config.yaml"
+        config_path = resolve_source_manuscript_dir(project_root) / "config.yaml"
         raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))["gold_refinement"]
         cfg = load_gold_refinement_config(project_root)
         for field in (
@@ -82,7 +84,7 @@ class TestLoadConfig:
 
         register_project_schema_extension("template_gold_refinement", PROJECT_SCHEMA_EXTENSION)
         project_root = Path(__file__).resolve().parent.parent
-        config_path = project_root / "manuscript" / "config.yaml"
+        config_path = resolve_source_manuscript_dir(project_root) / "config.yaml"
         with caplog.at_level("WARNING"):
             loaded = load_config(config_path)
         assert loaded is not None
