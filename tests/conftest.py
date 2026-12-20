@@ -1,5 +1,6 @@
 """Pytest configuration for template_gold_refinement tests."""
 
+from importlib import import_module
 import os
 import shutil
 import subprocess
@@ -20,6 +21,103 @@ REPO_ROOT = os.path.abspath(os.path.join(ROOT, "..", "..", ".."))
 for _path in (REPO_ROOT, SRC):
     if _path not in sys.path:
         sys.path.insert(0, _path)
+
+
+
+@pytest.fixture(scope="session", params=("template_gold_refinement.", ""), ids=("package", "flat"))
+def refinement_namespace(request):
+    """Exercise the installed package APIs and the retained flat imports."""
+    return request.param
+
+
+@pytest.fixture(scope="session")
+def analogy_boundary_api(refinement_namespace):
+    return import_module(refinement_namespace + "analogy_boundary")
+
+
+@pytest.fixture(scope="session")
+def assay_api(refinement_namespace):
+    return import_module(refinement_namespace + "assay")
+
+
+@pytest.fixture(scope="session")
+def coercion_api(refinement_namespace):
+    return import_module(refinement_namespace + "coercion")
+
+
+@pytest.fixture(scope="session")
+def composition_api(refinement_namespace):
+    return import_module(refinement_namespace + "composition")
+
+
+@pytest.fixture(scope="session")
+def config_api(refinement_namespace):
+    return import_module(refinement_namespace + "config")
+
+
+@pytest.fixture(scope="session")
+def cover_visualization_api(refinement_namespace):
+    return import_module(refinement_namespace + "cover_visualization")
+
+
+@pytest.fixture(scope="session")
+def dashboard_api(refinement_namespace):
+    return import_module(refinement_namespace + "dashboard")
+
+
+@pytest.fixture(scope="session")
+def domain_adapter_api(refinement_namespace):
+    return import_module(refinement_namespace + "domain_adapter")
+
+
+@pytest.fixture(scope="session")
+def evidence_api(refinement_namespace):
+    return import_module(refinement_namespace + "evidence")
+
+
+@pytest.fixture(scope="session")
+def formalisms_api(refinement_namespace):
+    return import_module(refinement_namespace + "formalisms")
+
+
+@pytest.fixture(scope="session")
+def integrity_api(refinement_namespace):
+    return import_module(refinement_namespace + "integrity")
+
+
+@pytest.fixture(scope="session")
+def manuscript_variables_api(refinement_namespace):
+    return import_module(refinement_namespace + "manuscript_variables")
+
+
+@pytest.fixture(scope="session")
+def parsing_api(refinement_namespace):
+    return import_module(refinement_namespace + "parsing")
+
+
+@pytest.fixture(scope="session")
+def pipeline_policy_api(refinement_namespace):
+    return import_module(refinement_namespace + "pipeline_policy")
+
+
+@pytest.fixture(scope="session")
+def purity_api(refinement_namespace):
+    return import_module(refinement_namespace + "purity")
+
+
+@pytest.fixture(scope="session")
+def refinery_api(refinement_namespace):
+    return import_module(refinement_namespace + "refinery")
+
+
+@pytest.fixture(scope="session")
+def security_assay_api(refinement_namespace):
+    return import_module(refinement_namespace + "security_assay")
+
+
+@pytest.fixture(scope="session")
+def transmission_api(refinement_namespace):
+    return import_module(refinement_namespace + "transmission")
 
 
 @pytest.fixture(scope="session", autouse=True)
