@@ -1,6 +1,6 @@
 # Gold Refinement — Metallurgical Manuscript Composition Exemplar
 
-> **Domain-skin variant of [`template_madlib`](../template_madlib/README.md).**
+> **Domain-skin variant of [`template_madlib`](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/projects/templates/template_madlib/README.md).**
 > This exemplar reuses the same deterministic token-injection composition core
 > as `template_madlib` (`src/template_gold_refinement/composition.py`, `src/template_gold_refinement/config.py`,
 > `src/template_gold_refinement/manuscript_variables.py`, and a near-identical `manuscript/config.yaml`
@@ -9,7 +9,7 @@
 > `src/template_gold_refinement/refinery.py`, `src/template_gold_refinement/domain_adapter.py`) maps the abstract composition
 > pipeline onto a real refinement sequence:
 > ore → smelting → assaying → cupellation → certification. Read
-> [`template_madlib`](../template_madlib/README.md) first for the generic engine;
+> [`template_madlib`](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/projects/templates/template_madlib/README.md) first for the generic engine;
 > read this template to see a worked domain specialization of it.
 
 ![Cover visualization: faceted gold certification under source-owned adversarial assay](output/figures/cover_visualization.png)
@@ -248,7 +248,7 @@ See [AGENTS.md](AGENTS.md) for technical documentation.
 ## Template integrity
 
 - Forward backlog: [`TODO.md`](TODO.md).
-- Copy-and-customize configuration: [`manuscript/config.yaml.example`](manuscript/config.yaml.example).
+- Copy-and-customize configuration: [`docs/manuscript/config.yaml.example`](docs/manuscript/config.yaml.example).
 - Standalone fork guide: [`STANDALONE.md`](STANDALONE.md).
 - Standalone project validation: `uv run --extra dev pytest tests/ --cov=src --cov-branch --cov-fail-under=90` from the prepared project root.
 - Monorepo-only drift validation: `uv run python scripts/audit/check_template_drift.py --strict` from the template monorepo root.
@@ -274,7 +274,9 @@ Navigation links to in-tree documents (keeps them discoverable):
 
 ## Optional hardening
 
-Default CI builds this template's wheel and runs focused behavioral tests. Further
-hardening can add numerical stress cases and clear separation of the physical-domain analogy from claims. The complete suites and native/provider acceptance remain opt-in;
-see [functional CI and hardening](../../../docs/development/ci.md) for commands
-and the evidence each lane establishes.
+The Template monorepo's default CI builds this exemplar's wheel and runs
+focused behavioral tests. Its complete suites and native and provider
+acceptance checks are opt-in. See the monorepo's
+[functional CI and hardening guide](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/docs/development/ci.md)
+for commands and the evidence from each check. Further hardening can add
+numerical stress cases and clarify the limits of the physical-domain analogy.
