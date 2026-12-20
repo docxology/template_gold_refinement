@@ -10,6 +10,8 @@ import json
 import re
 from pathlib import Path
 
+from infrastructure.core.project_paths import resolve_source_manuscript_dir
+
 import pytest
 import yaml
 
@@ -185,7 +187,7 @@ def test_real_project_expanded_token_surface():
         "AUTHORING_BOUNDARY_TERM_2",
     ):
         assert token in v
-    config_bytes = (project_root / "manuscript/config.yaml").read_bytes()
+    config_bytes = (resolve_source_manuscript_dir(project_root) / "config.yaml").read_bytes()
     config = load_gold_refinement_config(project_root)
     plan = generate_token_plan(config)
     original_rows = {
@@ -221,7 +223,7 @@ def test_real_project_expanded_token_surface():
         prefix, index = str(row["source"]).rsplit("[", 1)
         assert f"`{prefix}`[{index}" in v["TOKEN_PROVENANCE_TABLE"]
         assert v[name] == row["value"]
-    assert (project_root / "manuscript/config.yaml").read_bytes() == config_bytes
+    assert (resolve_source_manuscript_dir(project_root) / "config.yaml").read_bytes() == config_bytes
     assert generate_token_plan(config) == plan
 
 
@@ -362,9 +364,8 @@ def test_all_manuscript_tokens_are_generated(tmp_path):
     the manuscript references tokens from the full config's slots.
     """
     project_root = Path(__file__).resolve().parent.parent
-    manuscript_dir = project_root / "manuscript"
-    if not manuscript_dir.is_dir():
-        pytest.skip("manuscript/ directory not found; skipping cross-reference check")
+    manuscript_dir = resolve_source_manuscript_dir(project_root)
+    assert manuscript_dir.is_dir(), "manuscript source directory not found"
 
     # Use the real project root so all configured slots are present
     produced = set(generate_variables(project_root))

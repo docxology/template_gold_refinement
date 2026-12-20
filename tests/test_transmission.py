@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from infrastructure.core.project_paths import resolve_source_manuscript_dir
+
 import pytest
 
 from template_gold_refinement.transmission import validate_transmission_bookends
@@ -12,7 +14,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_live_manuscript_is_bookended() -> None:
-    receipt = validate_transmission_bookends(PROJECT_ROOT / "manuscript")
+    receipt = validate_transmission_bookends(resolve_source_manuscript_dir(PROJECT_ROOT))
     assert receipt["status"] == "pass"
     assert receipt["first_section"]["role"] == "transmission_begin"
     assert receipt["last_section"]["role"] == "transmission_end"

@@ -30,9 +30,16 @@ def load_yaml_dict(path: Path) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
+def manuscript_directory(project_root: Path) -> Path:
+    """Locate this project's native or exported manuscript without importing the SDK."""
+    canonical = project_root / "manuscript"
+    exported = project_root / "docs" / "manuscript"
+    return exported if not canonical.is_dir() and exported.is_dir() else canonical
+
+
 def load_manuscript_config(project_root: Path) -> dict[str, Any]:
     """Load manuscript config from a file."""
-    return load_yaml_dict(project_root / "manuscript" / "config.yaml")
+    return load_yaml_dict(manuscript_directory(project_root) / "config.yaml")
 
 
 def load_json_object(path: Path) -> dict[str, Any]:

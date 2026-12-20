@@ -13,6 +13,7 @@ from typing import Any
 
 import yaml
 
+from .parsing import manuscript_directory
 from .purity import PURITY_VECTOR_DIMENSIONS
 
 PROJECT_SCHEMA_EXTENSION = {"gold_refinement": dict}
@@ -213,7 +214,7 @@ def load_gold_refinement_config(
     Returns defaults when the file or block is missing.
     """
     root = project_root or Path(__file__).resolve().parents[2]
-    config_path = root / "manuscript" / "config.yaml"
+    config_path = manuscript_directory(root) / "config.yaml"
     if not config_path.exists():
         return _default_config()
     with config_path.open("r") as f:

@@ -6,6 +6,8 @@ import json
 import re
 from pathlib import Path
 
+from infrastructure.core.project_paths import resolve_source_manuscript_dir
+
 from figures import FIGURE_SPECS
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -23,7 +25,7 @@ def _resolved_manuscript_text() -> str:
 
     variables = generate_variables(_PROJECT_ROOT)
     parts = []
-    for md_file in sorted((_PROJECT_ROOT / "manuscript").glob("*.md")):
+    for md_file in sorted(resolve_source_manuscript_dir(_PROJECT_ROOT).glob("*.md")):
         if md_file.name in _DOC_ONLY:
             continue
         text = md_file.read_text(encoding="utf-8")
@@ -51,7 +53,7 @@ class TestFigureRegistryIntegrity:
         assert len(registered_labels) > 0, "No figures registered"
 
         # Scan manuscript for [@fig:...] references
-        manuscript_dir = _PROJECT_ROOT / "manuscript"
+        manuscript_dir = resolve_source_manuscript_dir(_PROJECT_ROOT)
         unresolved: dict[str, list[str]] = {}
         for md_file in sorted(manuscript_dir.glob("*.md")):
             if md_file.name in _DOC_ONLY:
