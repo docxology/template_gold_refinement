@@ -102,7 +102,7 @@ def main() -> int:
     reverse_path.write_text(json.dumps(reverse_data, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Wrote {reverse_path}")
 
-    transmission = validate_transmission_bookends(resolve_source_manuscript_dir(root))
+    transmission = validate_transmission_bookends(resolve_source_manuscript_dir(root), project_root=root)
     transmission_path = reports_dir / "transmission_bookends.json"
     transmission_path.write_text(json.dumps(transmission, indent=2), encoding="utf-8")
     print(f"Wrote {transmission_path}")
