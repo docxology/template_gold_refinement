@@ -12,17 +12,19 @@ END_BOOKEND = "99_999_transmission_end.md"
 _DOC_ONLY = frozenset({"AGENTS.md", "MANUSCRIPT_STATUS.md", "README.md", "SYNTAX.md"})
 
 
-def _file_record(path: Path, role: str) -> dict[str, Any]:
+def _file_record(path: Path, role: str, manuscript_path: Path) -> dict[str, Any]:
     content = path.read_bytes()
     return {
         "role": role,
-        "path": f"manuscript/{path.name}",
+        "path": (manuscript_path / path.name).as_posix(),
         "sha256": hashlib.sha256(content).hexdigest(),
         "bytes": len(content),
     }
 
 
-def validate_transmission_bookends(manuscript_dir: str | Path) -> dict[str, Any]:
+def validate_transmission_bookends(
+    manuscript_dir: str | Path, *, project_root: Path | None = None
+) -> dict[str, Any]:
     """Return a typed receipt or fail when the manuscript is not bookended."""
     root = Path(manuscript_dir)
     source_files = sorted(
@@ -40,11 +42,12 @@ def validate_transmission_bookends(manuscript_dir: str | Path) -> dict[str, Any]
         raise ValueError("transmission begin bookend marker is missing")
     if "<!-- transmission:end -->" not in end_text:
         raise ValueError("transmission end bookend marker is missing")
+    manuscript_path = root.relative_to(project_root) if project_root is not None else Path("manuscript")
     return {
         "schema_version": BOOKEND_SCHEMA_VERSION,
         "status": "pass",
-        "first_section": _file_record(source_files[0], "transmission_begin"),
-        "last_section": _file_record(source_files[-1], "transmission_end"),
+        "first_section": _file_record(source_files[0], "transmission_begin", manuscript_path),
+        "last_section": _file_record(source_files[-1], "transmission_end", manuscript_path),
         "section_count": len(source_files),
     }
 

@@ -86,7 +86,7 @@ class TestLoadConfig:
         project_root = Path(__file__).resolve().parent.parent
         config_path = resolve_source_manuscript_dir(project_root) / "config.yaml"
         with caplog.at_level("WARNING"):
-            loaded = load_config(config_path)
+            loaded = load_config(config_path, project_name="template_gold_refinement")
         assert loaded is not None
         assert not any("Unknown config key 'gold_refinement'" in record.message for record in caplog.records)
 
