@@ -17,7 +17,7 @@ _EQ_REF_RE = re.compile(r"\[@(eq:[A-Za-z0-9_.:-]+)\]")
 _EQ_DEF_RE = re.compile(r"\{#(eq:[A-Za-z0-9_.:-]+)\}|\\label\{(eq:[A-Za-z0-9_.:-]+)\}")
 _TBL_REF_RE = re.compile(r"\[@(tbl:[A-Za-z0-9_.:-]+)\]")
 _TBL_DEF_RE = re.compile(r"\{#(tbl:[A-Za-z0-9_.:-]+)\}")
-_DOC_ONLY = frozenset({"AGENTS.md", "README.md", "SYNTAX.md"})
+_DOC_ONLY = frozenset({"AGENTS.md", "MANUSCRIPT_STATUS.md", "README.md", "SYNTAX.md"})
 
 
 def _resolved_manuscript_text() -> str:
