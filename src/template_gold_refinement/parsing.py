@@ -30,10 +30,33 @@ def load_yaml_dict(path: Path) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
+_MANUSCRIPT_SOURCE_SUFFIXES = frozenset({".md", ".tex"})
+_MANUSCRIPT_AUXILIARY_NAMES = frozenset({"AGENTS.md", "README.md", "SKILL.md", "SYNTAX.md", "preamble.md"})
+
+
+def _has_manuscript_sources(directory: Path) -> bool:
+    if not directory.is_dir():
+        return False
+    try:
+        return any(
+            path.is_file()
+            and path.suffix.lower() in _MANUSCRIPT_SOURCE_SUFFIXES
+            and path.name not in _MANUSCRIPT_AUXILIARY_NAMES
+            for path in directory.rglob("*")
+        )
+    except OSError:
+        return False
+
+
 def manuscript_directory(project_root: Path) -> Path:
-    """Locate this project's native or exported manuscript without importing the SDK."""
+    """Prefer populated sources in SDK order while retaining config-only fallback."""
     canonical = project_root / "manuscript"
     exported = project_root / "docs" / "manuscript"
+    # Keep source selection aligned with Template's resolver without coupling the domain to the SDK.
+    if _has_manuscript_sources(canonical):
+        return canonical
+    if _has_manuscript_sources(exported):
+        return exported
     return exported if not canonical.is_dir() and exported.is_dir() else canonical
 
 
