@@ -23,7 +23,7 @@ from template_gold_refinement.manuscript_variables import generate_variables, sa
 # Helpers
 # --------------------------------------------------------------------------- #
 
-_DOC_ONLY = frozenset({"AGENTS.md", "README.md", "SYNTAX.md"})
+_DOC_ONLY = frozenset({"AGENTS.md", "MANUSCRIPT_STATUS.md", "README.md", "SYNTAX.md"})
 _TOKEN_RE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 
 

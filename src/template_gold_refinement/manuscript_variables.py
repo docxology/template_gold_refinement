@@ -409,7 +409,7 @@ def _detect_staleness(project_root: Path) -> str:
 
     stale_files: list[str] = []
     for src_file in sorted(source_dir.glob("*.md")):
-        if src_file.name in ("AGENTS.md", "README.md", "SYNTAX.md"):
+        if src_file.name in ("AGENTS.md", "MANUSCRIPT_STATUS.md", "README.md", "SYNTAX.md"):
             continue
         out_file = output_dir / src_file.name
         if not out_file.exists():
