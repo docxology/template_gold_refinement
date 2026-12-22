@@ -7,7 +7,6 @@ See [AGENTS.md](AGENTS.md) for the documentation contract.
 | File | Role |
 |------|------|
 | `architecture.md` | Module dependencies and data flow |
-| [Local interfaces](api/README.md) | Function contracts, analysis commands and staged outputs |
 | `testing_philosophy.md` | Zero-mock policy and test categories |
 | `style_guide.md` | Python and manuscript conventions |
 | `syntax_guide.md` | Citation, figure, and token syntax reference |

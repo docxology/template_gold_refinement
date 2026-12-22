@@ -43,7 +43,7 @@ from .integrity import (
     integrity_owner_table_rows,
     integrity_summary_line,
 )
-from .parsing import build_timestamp, load_json_object, load_manuscript_config, manuscript_directory
+from .parsing import build_timestamp, load_json_object, load_manuscript_config
 from .purity import format_purity, purity_to_nines
 from .refinery import run_refinery
 from .security_assay import (
@@ -61,7 +61,7 @@ logger = logging.getLogger(__name__)
 
 
 def _compute_config_hash(project_root: Path) -> str:
-    config_path = manuscript_directory(project_root) / "config.yaml"
+    config_path = project_root / "manuscript" / "config.yaml"
     if not config_path.exists():
         return "N/A"
     return hashlib.sha256(config_path.read_bytes()).hexdigest()[:16]
@@ -364,7 +364,7 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
     """
     config = load_manuscript_config(project_root)
     if not config:
-        logger.warning("Config file not found: %s", manuscript_directory(project_root) / "config.yaml")
+        logger.warning("Config file not found: %s", project_root / "manuscript" / "config.yaml")
     gr_config = load_gold_refinement_config(project_root)
     refinery_result = run_refinery()
 
@@ -401,7 +401,7 @@ def _detect_staleness(project_root: Path) -> str:
 
     Returns a status string: 'fresh' or 'stale' with details.
     """
-    source_dir = manuscript_directory(project_root)
+    source_dir = project_root / "manuscript"
     output_dir = project_root / "output" / "manuscript"
 
     if not output_dir.exists():
@@ -409,7 +409,7 @@ def _detect_staleness(project_root: Path) -> str:
 
     stale_files: list[str] = []
     for src_file in sorted(source_dir.glob("*.md")):
-        if src_file.name in ("AGENTS.md", "MANUSCRIPT_STATUS.md", "README.md", "SYNTAX.md"):
+        if src_file.name in ("AGENTS.md", "README.md", "SYNTAX.md"):
             continue
         out_file = output_dir / src_file.name
         if not out_file.exists():

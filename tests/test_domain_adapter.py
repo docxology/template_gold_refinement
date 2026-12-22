@@ -5,6 +5,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from template_gold_refinement.domain_adapter import load_domain_profile
+
 
 def _write_domain_profile(tmp_path: Path) -> Path:
     (tmp_path / "domain_profile.yaml").write_text(
@@ -58,9 +60,9 @@ def _write_domain_profile(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_load_domain_profile_parses_stage_map_and_rubric(domain_adapter_api, tmp_path):
+def test_load_domain_profile_parses_stage_map_and_rubric(tmp_path):
     root = _write_domain_profile(tmp_path)
-    profile = domain_adapter_api.load_domain_profile(root)
+    profile = load_domain_profile(root)
 
     assert profile.domain == "clinical_evidence_synthesis"
     assert profile.display_name == "Clinical Evidence"
@@ -79,28 +81,28 @@ def test_load_domain_profile_parses_stage_map_and_rubric(domain_adapter_api, tmp
     )
 
 
-def test_load_domain_profile_requires_declared_metrics(domain_adapter_api, tmp_path):
+def test_load_domain_profile_requires_declared_metrics(tmp_path):
     root = _write_domain_profile(tmp_path)
-    profile = domain_adapter_api.load_domain_profile(root)
+    profile = load_domain_profile(root)
 
     with pytest.raises(KeyError, match="citation_accuracy"):
         profile.purity_from_metrics({"evidence_coverage": 0.9})
 
 
-def test_string_boolean_values_are_parsed_strictly(domain_adapter_api, tmp_path):
+def test_string_boolean_values_are_parsed_strictly(tmp_path):
     root = _write_domain_profile(tmp_path)
     profile_path = root / "domain_profile.yaml"
     data = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
     data["benchmark_rubric"]["dimensions"][1]["higher_is_better"] = "false"
     profile_path.write_text(yaml.dump(data), encoding="utf-8")
 
-    profile = domain_adapter_api.load_domain_profile(root)
+    profile = load_domain_profile(root)
     citation_metric = next(metric for metric in profile.metrics if metric.name == "citation_accuracy")
     assert citation_metric.higher_is_better is False
     assert citation_metric.normalized(0.25) == pytest.approx(0.75)
 
 
-def test_invalid_string_boolean_raises(domain_adapter_api, tmp_path):
+def test_invalid_string_boolean_raises(tmp_path):
     root = _write_domain_profile(tmp_path)
     profile_path = root / "domain_profile.yaml"
     data = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
@@ -108,4 +110,4 @@ def test_invalid_string_boolean_raises(domain_adapter_api, tmp_path):
     profile_path.write_text(yaml.dump(data), encoding="utf-8")
 
     with pytest.raises(ValueError, match="higher_is_better"):
-        domain_adapter_api.load_domain_profile(root)
+        load_domain_profile(root)

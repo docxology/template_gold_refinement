@@ -1,6 +1,6 @@
 # Gold Refinement — Metallurgical Manuscript Composition Exemplar
 
-> **Domain-skin variant of [`template_madlib`](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/projects/templates/template_madlib/README.md).**
+> **Domain-skin variant of [`template_madlib`](../template_madlib/README.md).**
 > This exemplar reuses the same deterministic token-injection composition core
 > as `template_madlib` (`src/template_gold_refinement/composition.py`, `src/template_gold_refinement/config.py`,
 > `src/template_gold_refinement/manuscript_variables.py`, and a near-identical `manuscript/config.yaml`
@@ -9,7 +9,7 @@
 > `src/template_gold_refinement/refinery.py`, `src/template_gold_refinement/domain_adapter.py`) maps the abstract composition
 > pipeline onto a real refinement sequence:
 > ore → smelting → assaying → cupellation → certification. Read
-> [`template_madlib`](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/projects/templates/template_madlib/README.md) first for the generic engine;
+> [`template_madlib`](../template_madlib/README.md) first for the generic engine;
 > read this template to see a worked domain specialization of it.
 
 ![Cover visualization: faceted gold certification under source-owned adversarial assay](output/figures/cover_visualization.png)
@@ -96,7 +96,7 @@ belong to the template monorepo, not the standalone repository.
 
 ### Standalone repository (project root)
 
-Use Python 3.14 or 3.15 and a genuine `research-project-template==5.2.0`
+Use Python 3.14 or 3.15 and a genuine `research-project-template==5.3.0`
 wheel matching `pyproject.toml`, following the
 [shared standalone preparation boundary](https://github.com/docxology/template/blob/main/projects/README.md#run-surface).
 The editable `../../..` SDK binding is monorepo-only; the explicit wheel
@@ -110,7 +110,7 @@ The root-local recipe preserves the
 ```bash
 : "${TEMPLATE_SDK_WHEEL:?Set the absolute path to the genuine matching SDK wheel}"
 uv venv --python 3.14 .venv
-uv pip install --no-sources --python .venv/bin/python "$TEMPLATE_SDK_WHEEL" ".[dev]"
+uv pip install --python .venv/bin/python "$TEMPLATE_SDK_WHEEL" ".[dev]"
 
 # First local artifacts, then SDK-backed manuscript hydration
 .venv/bin/python scripts/refinement_analysis.py
@@ -248,7 +248,7 @@ See [AGENTS.md](AGENTS.md) for technical documentation.
 ## Template integrity
 
 - Forward backlog: [`TODO.md`](TODO.md).
-- Copy-and-customize configuration: [`docs/manuscript/config.yaml.example`](docs/manuscript/config.yaml.example).
+- Copy-and-customize configuration: [`manuscript/config.yaml.example`](manuscript/config.yaml.example).
 - Standalone fork guide: [`STANDALONE.md`](STANDALONE.md).
 - Standalone project validation: `uv run --extra dev pytest tests/ --cov=src --cov-branch --cov-fail-under=90` from the prepared project root.
 - Monorepo-only drift validation: `uv run python scripts/audit/check_template_drift.py --strict` from the template monorepo root.
@@ -274,9 +274,7 @@ Navigation links to in-tree documents (keeps them discoverable):
 
 ## Optional hardening
 
-The Template monorepo's default CI builds this exemplar's wheel and runs
-focused behavioral tests. Its complete suites and native and provider
-acceptance checks are opt-in. See the monorepo's
-[functional CI and hardening guide](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/docs/development/ci.md)
-for commands and the evidence from each check. Further hardening can add
-numerical stress cases and clarify the limits of the physical-domain analogy.
+Default CI builds this template's wheel and runs focused behavioral tests. Further
+hardening can add numerical stress cases and clear separation of the physical-domain analogy from claims. The complete suites and native/provider acceptance remain opt-in;
+see [functional CI and hardening](../../../docs/development/ci.md) for commands
+and the evidence each lane establishes.

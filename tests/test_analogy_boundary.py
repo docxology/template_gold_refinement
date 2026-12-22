@@ -7,21 +7,23 @@ from pathlib import Path
 
 import pytest
 
+from template_gold_refinement.analogy_boundary import analogy_boundary_theorem, validate_analogy_boundary
+from template_gold_refinement.domain_adapter import load_domain_profile
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_live_domain_profile_satisfies_local_boundary_theorem(analogy_boundary_api, domain_adapter_api) -> None:
-    profile = domain_adapter_api.load_domain_profile(PROJECT_ROOT)
-    assert analogy_boundary_api.analogy_boundary_theorem(profile)
-    receipt = analogy_boundary_api.validate_analogy_boundary(profile)
+def test_live_domain_profile_satisfies_local_boundary_theorem() -> None:
+    profile = load_domain_profile(PROJECT_ROOT)
+    assert analogy_boundary_theorem(profile)
+    receipt = validate_analogy_boundary(profile)
     assert receipt["status"] == "pass"
     assert receipt["scope"] == "local source-owned analogy boundary"
 
 
-def test_boundary_without_non_claims_cannot_pass(analogy_boundary_api, domain_adapter_api) -> None:
-    profile = domain_adapter_api.load_domain_profile(PROJECT_ROOT)
+def test_boundary_without_non_claims_cannot_pass() -> None:
+    profile = load_domain_profile(PROJECT_ROOT)
     broken = replace(profile, analogy_boundary_non_claims=())
-    assert not analogy_boundary_api.analogy_boundary_theorem(broken)
+    assert not analogy_boundary_theorem(broken)
     with pytest.raises(ValueError, match="analogy boundary requires"):
-        analogy_boundary_api.validate_analogy_boundary(broken)
+        validate_analogy_boundary(broken)

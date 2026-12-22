@@ -17,11 +17,9 @@ pipeline (`test_refinery.py`, `test_property_monotonicity.py`), config schema
 dashboard/policy/cover/security/boundary surfaces. The full file map with
 coverage areas lives in [`../tests/AGENTS.md`](../tests/AGENTS.md).
 
-Run the [standalone coverage gate](quickstart.md#coverage-gate) for the
-current test count and coverage in this checkout. The pinned
-[Template monorepo snapshot](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/docs/_generated/COUNTS.md#test-status)
-records the monorepo's measurements. Keep measured counts and percentages
-in the gate output.
+Live test count and achieved coverage are generated — see
+[`docs/_generated/COUNTS.md`](../../../../docs/_generated/COUNTS.md); do not
+copy measured percentages into this file.
 
 ## Key invariants tested
 

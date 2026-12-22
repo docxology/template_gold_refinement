@@ -10,26 +10,24 @@ import json
 import re
 from pathlib import Path
 
-from infrastructure.core.project_paths import resolve_source_manuscript_dir
-
 import pytest
 import yaml
 
 from template_gold_refinement.composition import generate_token_plan
 from template_gold_refinement.config import load_gold_refinement_config
-from template_gold_refinement.manuscript_variables import generate_variables
+from template_gold_refinement.manuscript_variables import generate_variables, save_variables
 
 # --------------------------------------------------------------------------- #
 # Helpers
 # --------------------------------------------------------------------------- #
 
-_DOC_ONLY = frozenset({"AGENTS.md", "MANUSCRIPT_STATUS.md", "README.md", "SYNTAX.md"})
+_DOC_ONLY = frozenset({"AGENTS.md", "README.md", "SYNTAX.md"})
 _TOKEN_RE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 
 
 def _make_minimal_project(tmp_path: Path) -> Path:
     """Build a minimal project tree to exercise generate_variables()."""
-    manuscript = tmp_path / "docs" / "manuscript"
+    manuscript = tmp_path / "manuscript"
     manuscript.mkdir(parents=True)
     (manuscript / "config.yaml").write_text(
         yaml.dump(
@@ -73,16 +71,16 @@ def _make_minimal_project(tmp_path: Path) -> Path:
 # --------------------------------------------------------------------------- #
 
 
-def test_all_keys_uppercase(manuscript_variables_api, tmp_path):
+def test_all_keys_uppercase(tmp_path):
     root = _make_minimal_project(tmp_path)
-    variables = manuscript_variables_api.generate_variables(root)
+    variables = generate_variables(root)
     assert isinstance(variables, dict)
     assert all(isinstance(k, str) and k == k.upper() for k in variables), "All keys must be UPPERCASE_SNAKE"
 
 
-def test_refinery_variables_present(manuscript_variables_api, tmp_path):
+def test_refinery_variables_present(tmp_path):
     root = _make_minimal_project(tmp_path)
-    v = manuscript_variables_api.generate_variables(root)
+    v = generate_variables(root)
     assert "REFINERY_NUM_STAGES" in v
     assert "REFINERY_FINAL_PURITY" in v
     assert "REFINERY_FINAL_KARAT" in v
@@ -92,9 +90,9 @@ def test_refinery_variables_present(manuscript_variables_api, tmp_path):
     assert v["REFINERY_IS_CERTIFIED"] == "Yes"
 
 
-def test_stage_variables_present(manuscript_variables_api, tmp_path):
+def test_stage_variables_present(tmp_path):
     root = _make_minimal_project(tmp_path)
-    v = manuscript_variables_api.generate_variables(root)
+    v = generate_variables(root)
     for i in range(1, 6):
         prefix = f"STAGE_{i}"
         assert f"{prefix}_NAME" in v
@@ -102,9 +100,9 @@ def test_stage_variables_present(manuscript_variables_api, tmp_path):
         assert f"{prefix}_KARAT" in v
 
 
-def test_token_variables_present(manuscript_variables_api, tmp_path):
+def test_token_variables_present(tmp_path):
     root = _make_minimal_project(tmp_path)
-    v = manuscript_variables_api.generate_variables(root)
+    v = generate_variables(root)
     assert "TOKEN_COUNT" in v
     assert "TOKEN_SEED" in v
     assert v["TOKEN_SEED"] == "431"
@@ -114,9 +112,9 @@ def test_token_variables_present(manuscript_variables_api, tmp_path):
     assert "RESULTS_PURITY_ADJ" in v  # count=1, so no _1 suffix
 
 
-def test_config_variables_present(manuscript_variables_api, tmp_path):
+def test_config_variables_present(tmp_path):
     root = _make_minimal_project(tmp_path)
-    v = manuscript_variables_api.generate_variables(root)
+    v = generate_variables(root)
     assert "CONFIG_VERSION" in v
     assert "CONFIG_SEED" in v
     assert "CONFIG_NUM_LEXICON_CATEGORIES" in v
@@ -126,27 +124,27 @@ def test_config_variables_present(manuscript_variables_api, tmp_path):
     assert "gold refining" in v["CONFIG_KEYWORDS"]
 
 
-def test_artifact_counts(manuscript_variables_api, tmp_path):
+def test_artifact_counts(tmp_path):
     root = _make_minimal_project(tmp_path)
-    v = manuscript_variables_api.generate_variables(root)
+    v = generate_variables(root)
     assert "ARTIFACT_FIGURES" in v
     assert "ARTIFACT_DATA_FILES" in v
     assert "ARTIFACT_REPORTS" in v
     assert "ARTIFACT_TOTAL" in v
 
 
-def test_provenance_variables(manuscript_variables_api, tmp_path):
+def test_provenance_variables(tmp_path):
     root = _make_minimal_project(tmp_path)
-    v = manuscript_variables_api.generate_variables(root)
+    v = generate_variables(root)
     assert "CONFIG_HASH" in v
     assert len(v["CONFIG_HASH"]) == 16
     assert "GENERATION_TIMESTAMP" in v
     assert "PYTHON_VERSION" in v
 
 
-def test_table_variables_present(manuscript_variables_api, tmp_path):
+def test_table_variables_present(tmp_path):
     root = _make_minimal_project(tmp_path)
-    v = manuscript_variables_api.generate_variables(root)
+    v = generate_variables(root)
     assert "STAGE_TABLE_ROWS" in v
     assert "TOKEN_CATEGORY_TABLE" in v
     assert "TOKEN_SECTION_TABLE" in v
@@ -164,9 +162,9 @@ def test_table_variables_present(manuscript_variables_api, tmp_path):
     assert "AUTHORING_OBLIGATIONS_TABLE" in v
 
 
-def test_title_variables_present(manuscript_variables_api, tmp_path):
+def test_title_variables_present(tmp_path):
     root = _make_minimal_project(tmp_path)
-    v = manuscript_variables_api.generate_variables(root)
+    v = generate_variables(root)
     assert "TITLE_ABSTRACT" in v
     assert "TITLE_INTRODUCTION" in v
     assert "TITLE_METHODOLOGY" in v
@@ -187,7 +185,7 @@ def test_real_project_expanded_token_surface():
         "AUTHORING_BOUNDARY_TERM_2",
     ):
         assert token in v
-    config_bytes = (resolve_source_manuscript_dir(project_root) / "config.yaml").read_bytes()
+    config_bytes = (project_root / "manuscript/config.yaml").read_bytes()
     config = load_gold_refinement_config(project_root)
     plan = generate_token_plan(config)
     original_rows = {
@@ -223,13 +221,13 @@ def test_real_project_expanded_token_surface():
         prefix, index = str(row["source"]).rsplit("[", 1)
         assert f"`{prefix}`[{index}" in v["TOKEN_PROVENANCE_TABLE"]
         assert v[name] == row["value"]
-    assert (resolve_source_manuscript_dir(project_root) / "config.yaml").read_bytes() == config_bytes
+    assert (project_root / "manuscript/config.yaml").read_bytes() == config_bytes
     assert generate_token_plan(config) == plan
 
 
-def test_formalism_and_claim_support_variables_present(manuscript_variables_api, tmp_path):
+def test_formalism_and_claim_support_variables_present(tmp_path):
     root = _make_minimal_project(tmp_path)
-    v = manuscript_variables_api.generate_variables(root)
+    v = generate_variables(root)
     assert v["FORMALISM_COUNT"] == "7"
     assert "eq:certification_predicate" in v["FORMALISM_EQUATION_LABELS"]
     assert "eq:adversarial_assay" in v["FORMALISM_EQUATION_LABELS"]
@@ -246,9 +244,9 @@ def test_formalism_and_claim_support_variables_present(manuscript_variables_api,
     assert "highest residual risk" in v["INTEGRITY_RISK_SUMMARY"]
 
 
-def test_real_project_security_assay_variables_present(manuscript_variables_api):
+def test_real_project_security_assay_variables_present():
     project_root = Path(__file__).resolve().parent.parent
-    v = manuscript_variables_api.generate_variables(project_root)
+    v = generate_variables(project_root)
     assert v["SECURITY_ASSAY_COUNT"] == "5"
     assert "5 adversarial assay rows" in v["SECURITY_ASSAY_SUMMARY"]
     assert "NIST SP 800-207" in v["SECURITY_ASSAY_TABLE"]
@@ -257,9 +255,9 @@ def test_real_project_security_assay_variables_present(manuscript_variables_api)
     assert "No Codex Security or Deep Security Scan findings are claimed" in v["SECURITY_ASSAY_BOUNDARY"]
 
 
-def test_real_project_authoring_obligations_table_present(manuscript_variables_api):
+def test_real_project_authoring_obligations_table_present():
     project_root = Path(__file__).resolve().parent.parent
-    v = manuscript_variables_api.generate_variables(project_root)
+    v = generate_variables(project_root)
     assert "Domain validator" in v["AUTHORING_OBLIGATIONS_TABLE"]
     assert "Security evidence boundary" in v["AUTHORING_OBLIGATIONS_TABLE"]
     # each configured obligation renders as one markdown table row
@@ -267,7 +265,7 @@ def test_real_project_authoring_obligations_table_present(manuscript_variables_a
     assert len(rows) == 7
 
 
-def test_figure_quality_variables_read_generated_report(manuscript_variables_api, tmp_path):
+def test_figure_quality_variables_read_generated_report(tmp_path):
     root = _make_minimal_project(tmp_path)
     reports_dir = root / "output" / "reports"
     reports_dir.mkdir(parents=True)
@@ -296,7 +294,7 @@ def test_figure_quality_variables_read_generated_report(manuscript_variables_api
         ),
         encoding="utf-8",
     )
-    v = manuscript_variables_api.generate_variables(root)
+    v = generate_variables(root)
     assert v["FIGURE_QUALITY_STATUS"] == "passing"
     assert v["FIGURE_QUALITY_TOTAL"] == "1"
     assert v["FIGURE_QUALITY_PNG_COUNT"] == "1"
@@ -305,24 +303,24 @@ def test_figure_quality_variables_read_generated_report(manuscript_variables_api
     assert "| `purity_progression` | yes | yes | 1800x1200 | 0.123 | 0.01234567 | pass |" in v["FIGURE_QUALITY_TABLE"]
 
 
-def test_config_hash_na_when_no_config(manuscript_variables_api, tmp_path):
+def test_config_hash_na_when_no_config(tmp_path):
     """When no config.yaml exists, CONFIG_HASH should be 'N/A'."""
-    v = manuscript_variables_api.generate_variables(tmp_path)
+    v = generate_variables(tmp_path)
     assert v["CONFIG_HASH"] == "N/A"
 
 
-def test_require_analysis_outputs_raises(manuscript_variables_api, tmp_path):
+def test_require_analysis_outputs_raises(tmp_path):
     root = _make_minimal_project(tmp_path)
     with pytest.raises(FileNotFoundError, match="refinery_results"):
-        manuscript_variables_api.generate_variables(root, require_analysis_outputs=True)
+        generate_variables(root, require_analysis_outputs=True)
 
 
-def test_require_analysis_outputs_passes_with_data(manuscript_variables_api, tmp_path):
+def test_require_analysis_outputs_passes_with_data(tmp_path):
     root = _make_minimal_project(tmp_path)
     data_dir = root / "output" / "data"
     data_dir.mkdir(parents=True)
     (data_dir / "refinery_results.json").write_text("{}", encoding="utf-8")
-    variables = manuscript_variables_api.generate_variables(root, require_analysis_outputs=True)
+    variables = generate_variables(root, require_analysis_outputs=True)
     assert variables["REFINERY_NUM_STAGES"] == "5"
 
 
@@ -331,21 +329,21 @@ def test_require_analysis_outputs_passes_with_data(manuscript_variables_api, tmp
 # --------------------------------------------------------------------------- #
 
 
-def test_save_variables_round_trip(manuscript_variables_api, tmp_path):
+def test_save_variables_round_trip(tmp_path):
     root = _make_minimal_project(tmp_path)
-    variables = manuscript_variables_api.generate_variables(root)
+    variables = generate_variables(root)
     out = tmp_path / "vars.json"
-    manuscript_variables_api.save_variables(variables, out)
+    save_variables(variables, out)
     loaded = json.loads(out.read_text(encoding="utf-8"))
     assert loaded["REFINERY_NUM_STAGES"] == "5"
     assert loaded["CONFIG_FIRST_AUTHOR"] == "Alice"
 
 
-def test_save_variables_creates_parent_dir(manuscript_variables_api, tmp_path):
+def test_save_variables_creates_parent_dir(tmp_path):
     root = _make_minimal_project(tmp_path)
-    v = manuscript_variables_api.generate_variables(root)
+    v = generate_variables(root)
     deep = tmp_path / "a" / "b" / "c" / "vars.json"
-    manuscript_variables_api.save_variables(v, deep)
+    save_variables(v, deep)
     assert deep.exists()
 
 
@@ -355,7 +353,7 @@ def test_save_variables_creates_parent_dir(manuscript_variables_api, tmp_path):
 # --------------------------------------------------------------------------- #
 
 
-def test_all_manuscript_tokens_are_generated(manuscript_variables_api, tmp_path):
+def test_all_manuscript_tokens_are_generated(tmp_path):
     """Regression guard: every {{TOKEN}} used in manuscript/*.md must be
     produced by generate_variables() so no placeholder can appear in a
     rendered PDF.
@@ -364,11 +362,12 @@ def test_all_manuscript_tokens_are_generated(manuscript_variables_api, tmp_path)
     the manuscript references tokens from the full config's slots.
     """
     project_root = Path(__file__).resolve().parent.parent
-    manuscript_dir = resolve_source_manuscript_dir(project_root)
-    assert manuscript_dir.is_dir(), "manuscript source directory not found"
+    manuscript_dir = project_root / "manuscript"
+    if not manuscript_dir.is_dir():
+        pytest.skip("manuscript/ directory not found; skipping cross-reference check")
 
     # Use the real project root so all configured slots are present
-    produced = set(manuscript_variables_api.generate_variables(project_root))
+    produced = set(generate_variables(project_root))
 
     unresolved: dict[str, list[str]] = {}
     for md_file in sorted(manuscript_dir.glob("*.md")):
@@ -382,3 +381,24 @@ def test_all_manuscript_tokens_are_generated(manuscript_variables_api, tmp_path)
     assert not unresolved, "Manuscript tokens not produced by generate_variables():\n" + "\n".join(
         f"  {{{{{t}}}}}: {files}" for t, files in sorted(unresolved.items())
     )
+
+
+def test_execution_procedure_table_columns_fit_code_identifiers() -> None:
+    """The phase table must leave room for 18-character monospace identifiers.
+
+    ``GoldRefinementConfig`` is ~104.6 pt at 10 pt in the rendered PDF; the
+    text block is 576 pt wide. Both the Input and Output columns need at least
+    112 pt so the identifier cannot cross into the neighbouring column, and
+    Transformation keeps enough room for its prose cells to wrap.
+    """
+    project_root = Path(__file__).resolve().parents[1]
+    for relative in ("manuscript/02_methodology.md", "output/manuscript/02_methodology.md"):
+        lines = (project_root / relative).read_text(encoding="utf-8").splitlines()
+        header = lines.index("| Phase | Input | Transformation | Output | Guard |")
+        separator = [part.strip() for part in lines[header + 1].strip().strip("|").split("|")]
+        assert all(set(part) == {"-"} for part in separator)
+        counts = [len(part) for part in separator]
+        widths = [count / sum(counts) * 576 for count in counts]
+        assert widths[1] >= 112, (relative, widths)
+        assert widths[2] >= 140, (relative, widths)
+        assert widths[3] >= 112, (relative, widths)

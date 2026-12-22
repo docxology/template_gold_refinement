@@ -114,6 +114,6 @@ quick reference commands, and pitfalls.
 
 ## Parent Docs
 
-- Template root: [`../../../AGENTS.md`](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/AGENTS.md)
-- Publishing guide: [`../../../docs/guides/publishing-guide.md`](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/docs/guides/publishing-guide.md) · Publishing module reference: [`../../../infrastructure/publishing/README.md`](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/infrastructure/publishing/README.md) · Zenodo DOI strategy: [`../../../docs/guides/zenodo-doi-strategy.md`](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/docs/guides/zenodo-doi-strategy.md) · Archival targets: [`../../../docs/maintenance/archival-targets.md`](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/docs/maintenance/archival-targets.md)
-- Memory and decision records: [`../../../docs/rules/memory_and_decision_records.md`](https://github.com/docxology/template/blob/5f6566160ed5787b91a20fab984d31ce1366a8ee/docs/rules/memory_and_decision_records.md)
+- Template root: [`../../../AGENTS.md`](../../../AGENTS.md)
+- Publishing guide: [`../../../docs/guides/publishing-guide.md`](../../../docs/guides/publishing-guide.md) · Publishing module reference: [`../../../infrastructure/publishing/README.md`](../../../infrastructure/publishing/README.md) · Zenodo DOI strategy: [`../../../docs/guides/zenodo-doi-strategy.md`](../../../docs/guides/zenodo-doi-strategy.md) · Archival targets: [`../../../docs/maintenance/archival-targets.md`](../../../docs/maintenance/archival-targets.md)
+- Memory and decision records: [`../../../docs/rules/memory_and_decision_records.md`](../../../docs/rules/memory_and_decision_records.md)

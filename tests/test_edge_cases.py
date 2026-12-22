@@ -27,7 +27,7 @@ if str(_SRC) not in sys.path:
 
 def _minimal_manuscript(tmp_path: Path) -> Path:
     """Create a minimal manuscript/config.yaml."""
-    ms = tmp_path / "docs" / "manuscript"
+    ms = tmp_path / "manuscript"
     ms.mkdir(parents=True)
     (ms / "config.yaml").write_text(
         yaml.dump(
@@ -110,24 +110,28 @@ class TestCheckEvidenceSourcePaths:
 class TestEvidenceRegistryZeroClaims:
     """EvidenceRegistry with zero claims — support_rate and is_passing."""
 
-    def test_zero_total_support_rate(self, evidence_api):
+    def test_zero_total_support_rate(self):
+        from template_gold_refinement.evidence import EvidenceRegistry
 
-        reg = evidence_api.EvidenceRegistry(entries=[], total_claims=0, supported_claims=0, unsupported_claims=0)
+        reg = EvidenceRegistry(entries=[], total_claims=0, supported_claims=0, unsupported_claims=0)
         assert reg.support_rate == 0.0
 
-    def test_zero_total_is_not_passing(self, evidence_api):
+    def test_zero_total_is_not_passing(self):
+        from template_gold_refinement.evidence import EvidenceRegistry
 
-        reg = evidence_api.EvidenceRegistry(entries=[], total_claims=0, supported_claims=0, unsupported_claims=0)
+        reg = EvidenceRegistry(entries=[], total_claims=0, supported_claims=0, unsupported_claims=0)
         assert reg.is_passing is False
 
 
 class TestCheckClaimLedgerMismatch:
     """check_claim_ledger_alignment returns mismatches for unmatched claims."""
 
-    def test_unmatched_claim_returns_mismatch(self, config_api, evidence_api, tmp_path):
+    def test_unmatched_claim_returns_mismatch(self, tmp_path):
+        from template_gold_refinement.config import GoldRefinementConfig
+        from template_gold_refinement.evidence import check_claim_ledger_alignment
 
         # A config with a contribution claim that has no ledger match
-        cfg = config_api.GoldRefinementConfig(
+        cfg = GoldRefinementConfig(
             contribution_claims=[
                 {
                     "name": "completely-unique-xyz",
@@ -142,15 +146,16 @@ class TestCheckClaimLedgerMismatch:
             yaml.dump({"claims": [{"id": "other-claim", "statement": "something else entirely"}]}),
             encoding="utf-8",
         )
-        mismatches = evidence_api.check_claim_ledger_alignment(cfg, ledger_path)
+        mismatches = check_claim_ledger_alignment(cfg, ledger_path)
         assert len(mismatches) >= 1
         assert "src/refinery.py::NOT_REAL" in mismatches[0]
 
-    def test_path_escape_is_rejected(self, evidence_api, tmp_path):
+    def test_path_escape_is_rejected(self, tmp_path):
+        from template_gold_refinement.evidence import _check_evidence_source
 
         outside = tmp_path.parent / "outside.py"
         outside.write_text("SECRET = 1\n", encoding="utf-8")
-        ok, msg = evidence_api._check_evidence_source("../outside.py::SECRET", tmp_path)
+        ok, msg = _check_evidence_source("../outside.py::SECRET", tmp_path)
         assert ok is False
         assert "escapes project root" in msg.lower()
 
@@ -163,21 +168,23 @@ class TestCheckClaimLedgerMismatch:
 class TestDashboardWithPopulatedData:
     """Dashboard renders token category rows and evidence entry rows."""
 
-    def test_token_category_rows_rendered(self, dashboard_api, tmp_path):
+    def test_token_category_rows_rendered(self, tmp_path):
         """Token category count rows appear in dashboard HTML."""
+        from template_gold_refinement.dashboard import build_dashboard_html
 
         token_data = {
             "total_tokens": 6,
             "section_counts": {"methodology": 4, "results": 2},
             "category_counts": {"metallurgical_terms": 3, "manuscript_terms": 2, "refinement_verbs": 1},
         }
-        html = dashboard_api.build_dashboard_html(tmp_path, token_data=token_data)
+        html = build_dashboard_html(tmp_path, token_data=token_data)
         assert "metallurgical_terms" in html
         assert "manuscript_terms" in html
         assert "refinement_verbs" in html
 
-    def test_evidence_entry_rows_rendered(self, dashboard_api, tmp_path):
+    def test_evidence_entry_rows_rendered(self, tmp_path):
         """Evidence entry rows (✅/❌) appear in dashboard HTML when entries provided."""
+        from template_gold_refinement.dashboard import build_dashboard_html
 
         evidence_data = {
             "total_claims": 2,
@@ -197,14 +204,15 @@ class TestDashboardWithPopulatedData:
                 },
             ],
         }
-        html = dashboard_api.build_dashboard_html(tmp_path, evidence_data=evidence_data)
+        html = build_dashboard_html(tmp_path, evidence_data=evidence_data)
         assert "monotone-purity" in html
         assert "broken-claim" in html
         assert "✅" in html
         assert "❌" in html
 
-    def test_dashboard_with_all_data_files(self, dashboard_api, tmp_path):
+    def test_dashboard_with_all_data_files(self, tmp_path):
         """Dashboard correctly reads and renders all three data files from disk."""
+        from template_gold_refinement.dashboard import build_dashboard_html
 
         data_dir = tmp_path / "output" / "data"
         reports_dir = tmp_path / "output" / "reports"
@@ -237,7 +245,7 @@ class TestDashboardWithPopulatedData:
             ),
             encoding="utf-8",
         )
-        html = dashboard_api.build_dashboard_html(tmp_path)
+        html = build_dashboard_html(tmp_path)
         # Category rows rendered
         assert "metallurgical_terms" in html
         # Evidence rows rendered
@@ -274,7 +282,7 @@ class TestFiguresNonePathFallbacks:
 
     def test_karat_grading_none_output_dir_with_project_root(self, tmp_path):
         """karat grading chart uses project_root/output/figures when output_dir=None."""
-        (tmp_path / "docs" / "manuscript").mkdir(parents=True)
+        (tmp_path / "manuscript").mkdir()
         from figures import generate_karat_grading_chart
 
         out = generate_karat_grading_chart(output_dir=None, project_root=tmp_path)
@@ -344,7 +352,7 @@ class TestFiguresNonePathFallbacks:
     def test_token_heatmap_none_output_dir(self, tmp_path, monkeypatch):
         """Token heatmap uses cwd fallback when output_dir=None."""
         monkeypatch.chdir(tmp_path)
-        (tmp_path / "docs" / "manuscript").mkdir(parents=True)
+        (tmp_path / "manuscript").mkdir()
         from figures import generate_token_heatmap
 
         out = generate_token_heatmap(output_dir=None, project_root=None)
@@ -360,30 +368,33 @@ class TestFiguresNonePathFallbacks:
 class TestManuscriptVariablesStalenessDetection:
     """_detect_staleness covers fresh, missing-output, and stale branches."""
 
-    def test_stale_when_output_manuscript_missing(self, manuscript_variables_api, tmp_path):
+    def test_stale_when_output_manuscript_missing(self, tmp_path):
         """When output/manuscript/ doesn't exist, status is 'stale'."""
+        from template_gold_refinement.manuscript_variables import generate_variables
 
         root = _minimal_manuscript(tmp_path)
-        v = manuscript_variables_api.generate_variables(root)
+        v = generate_variables(root)
         assert v["MANUSCRIPT_STALENESS"].startswith("stale")
 
-    def test_stale_when_source_file_missing_from_output(self, manuscript_variables_api, tmp_path):
+    def test_stale_when_source_file_missing_from_output(self, tmp_path):
         """When a source *.md is missing from output/manuscript/, status is 'stale'."""
+        from template_gold_refinement.manuscript_variables import generate_variables
 
         root = _minimal_manuscript(tmp_path)
         # Create source section file
-        (root / "docs" / "manuscript" / "00_abstract.md").write_text("# Abstract\n", encoding="utf-8")
+        (root / "manuscript" / "00_abstract.md").write_text("# Abstract\n", encoding="utf-8")
         # Create output/manuscript/ but without the file
         (root / "output" / "manuscript").mkdir(parents=True)
-        v = manuscript_variables_api.generate_variables(root)
+        v = generate_variables(root)
         assert "stale" in v["MANUSCRIPT_STALENESS"]
 
-    def test_stale_when_source_is_newer_than_output(self, manuscript_variables_api, tmp_path):
+    def test_stale_when_source_is_newer_than_output(self, tmp_path):
         """When source file is newer than rendered output, status is 'stale'."""
         import time
+        from template_gold_refinement.manuscript_variables import generate_variables
 
         root = _minimal_manuscript(tmp_path)
-        src_file = root / "docs" / "manuscript" / "00_abstract.md"
+        src_file = root / "manuscript" / "00_abstract.md"
         out_dir = root / "output" / "manuscript"
         out_dir.mkdir(parents=True)
         # Write output first, then write source (newer)
@@ -393,15 +404,16 @@ class TestManuscriptVariablesStalenessDetection:
         src_file.write_text("# Abstract\n{{REFINERY_NUM_STAGES}}\n", encoding="utf-8")
         # Touch src file to ensure it's newer
         src_file.touch()
-        v = manuscript_variables_api.generate_variables(root)
+        v = generate_variables(root)
         assert "stale" in v["MANUSCRIPT_STALENESS"]
 
-    def test_fresh_when_output_is_up_to_date(self, manuscript_variables_api, tmp_path):
+    def test_fresh_when_output_is_up_to_date(self, tmp_path):
         """When all output files are newer than source files, status is 'fresh'."""
         import time
+        from template_gold_refinement.manuscript_variables import generate_variables
 
         root = _minimal_manuscript(tmp_path)
-        src_file = root / "docs" / "manuscript" / "00_abstract.md"
+        src_file = root / "manuscript" / "00_abstract.md"
         src_file.write_text("# Abstract\n", encoding="utf-8")
         time.sleep(0.01)
         out_dir = root / "output" / "manuscript"
@@ -410,25 +422,27 @@ class TestManuscriptVariablesStalenessDetection:
         out_file.write_text("rendered\n", encoding="utf-8")
         # Ensure output is newer
         out_file.touch()
-        v = manuscript_variables_api.generate_variables(root)
+        v = generate_variables(root)
         assert v["MANUSCRIPT_STALENESS"] == "fresh"
 
 
 class TestSourceDateEpoch:
     """build_timestamp honours SOURCE_DATE_EPOCH env variable."""
 
-    def test_source_date_epoch_used(self, parsing_api, monkeypatch):
+    def test_source_date_epoch_used(self, monkeypatch):
         """When SOURCE_DATE_EPOCH is set, timestamp is deterministic."""
         monkeypatch.setenv("SOURCE_DATE_EPOCH", "0")
+        from template_gold_refinement.parsing import build_timestamp  # type: ignore[attr-defined]
 
-        ts = parsing_api.build_timestamp()
+        ts = build_timestamp()
         assert ts == "1970-01-01T00:00:00Z"
 
-    def test_source_date_epoch_not_set_returns_current(self, parsing_api, monkeypatch):
+    def test_source_date_epoch_not_set_returns_current(self, monkeypatch):
         """When SOURCE_DATE_EPOCH is unset, timestamp matches current UTC roughly."""
         monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+        from template_gold_refinement.parsing import build_timestamp  # type: ignore[attr-defined]
 
-        ts = parsing_api.build_timestamp()
+        ts = build_timestamp()
         assert ts.endswith("Z")
         assert len(ts) == 20  # YYYY-MM-DDTHH:MM:SSZ
 
@@ -441,7 +455,7 @@ class TestSourceDateEpoch:
 class TestPublicAPIImport:
     """Importing from __init__ exercises the public re-exports."""
 
-    def test_import_run_refinery(self, assay_api, config_api, dashboard_api, evidence_api, purity_api, refinery_api):
+    def test_import_run_refinery(self):
         import sys
 
         # Import via the package __init__
@@ -450,12 +464,18 @@ class TestPublicAPIImport:
             sys.path.insert(0, pkg_path)
         # The __init__.py uses relative imports; we access via direct import
         # of each module (conftest adds src/ to path already)
+        from template_gold_refinement.refinery import run_refinery, CANONICAL_STAGES
+        from template_gold_refinement.purity import NINE_NINES_PURITY
+        from template_gold_refinement.config import GoldRefinementConfig
+        from template_gold_refinement.assay import ClaimRecord
+        from template_gold_refinement.evidence import EvidenceRegistry
+        from template_gold_refinement.dashboard import build_dashboard_html
 
         # Verify key imports resolve
-        assert refinery_api.run_refinery is not None
-        assert refinery_api.CANONICAL_STAGES is not None
-        assert purity_api.NINE_NINES_PURITY == 0.999999999
-        assert config_api.GoldRefinementConfig is not None
-        assert assay_api.ClaimRecord is not None
-        assert evidence_api.EvidenceRegistry is not None
-        assert dashboard_api.build_dashboard_html is not None
+        assert run_refinery is not None
+        assert CANONICAL_STAGES is not None
+        assert NINE_NINES_PURITY == 0.999999999
+        assert GoldRefinementConfig is not None
+        assert ClaimRecord is not None
+        assert EvidenceRegistry is not None
+        assert build_dashboard_html is not None

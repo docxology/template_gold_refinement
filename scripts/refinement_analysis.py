@@ -28,7 +28,6 @@ CLAIM_SUPPORT_REGISTRY_NAME = "claim_support_registry.json"
 
 def main() -> int:
     """CLI entry point."""
-    from infrastructure.core.project_paths import resolve_source_manuscript_dir
     from template_gold_refinement.composition import generate_token_plan
     from template_gold_refinement.config import load_gold_refinement_config
     from template_gold_refinement.analogy_boundary import validate_analogy_boundary
@@ -102,7 +101,7 @@ def main() -> int:
     reverse_path.write_text(json.dumps(reverse_data, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Wrote {reverse_path}")
 
-    transmission = validate_transmission_bookends(resolve_source_manuscript_dir(root), project_root=root)
+    transmission = validate_transmission_bookends(root / "manuscript")
     transmission_path = reports_dir / "transmission_bookends.json"
     transmission_path.write_text(json.dumps(transmission, indent=2), encoding="utf-8")
     print(f"Wrote {transmission_path}")

@@ -2,31 +2,33 @@
 
 from __future__ import annotations
 
+from template_gold_refinement.dashboard import build_dashboard_html, write_dashboard
+
 
 class TestBuildDashboardHtml:
-    def test_returns_html_string(self, dashboard_api, tmp_path):
-        html = dashboard_api.build_dashboard_html(tmp_path)
+    def test_returns_html_string(self, tmp_path):
+        html = build_dashboard_html(tmp_path)
         assert isinstance(html, str)
         assert "<html" in html.lower()
         assert "Gold Refinement Dashboard" in html
 
-    def test_contains_stage_table(self, dashboard_api, tmp_path):
-        html = dashboard_api.build_dashboard_html(tmp_path)
+    def test_contains_stage_table(self, tmp_path):
+        html = build_dashboard_html(tmp_path)
         assert "Refinery Stages" in html
         assert "ore" in html.lower()
 
-    def test_contains_metrics(self, dashboard_api, tmp_path):
-        html = dashboard_api.build_dashboard_html(tmp_path)
+    def test_contains_metrics(self, tmp_path):
+        html = build_dashboard_html(tmp_path)
         assert "Final Purity" in html
         assert "Generated Tokens" in html
         assert "Evidence Claims" in html
 
-    def test_source_date_epoch_pins_generated_footer(self, dashboard_api, tmp_path, monkeypatch):
+    def test_source_date_epoch_pins_generated_footer(self, tmp_path, monkeypatch):
         monkeypatch.setenv("SOURCE_DATE_EPOCH", "0")
-        html = dashboard_api.build_dashboard_html(tmp_path)
+        html = build_dashboard_html(tmp_path)
         assert "Generated: 1970-01-01T00:00:00Z" in html
 
-    def test_with_data_files(self, dashboard_api, tmp_path):
+    def test_with_data_files(self, tmp_path):
         """Dashboard should load data files when available."""
         import json
 
@@ -48,21 +50,21 @@ class TestBuildDashboardHtml:
             encoding="utf-8",
         )
 
-        html = dashboard_api.build_dashboard_html(tmp_path)
+        html = build_dashboard_html(tmp_path)
         assert "Refinery Stages" in html
 
 
 class TestWriteDashboard:
-    def test_writes_html_file(self, dashboard_api, tmp_path):
-        out = dashboard_api.write_dashboard(tmp_path)
+    def test_writes_html_file(self, tmp_path):
+        out = write_dashboard(tmp_path)
         assert out.exists()
         assert out.suffix == ".html"
         content = out.read_text(encoding="utf-8")
         assert "Gold Refinement Dashboard" in content
 
-    def test_custom_output_path(self, dashboard_api, tmp_path):
+    def test_custom_output_path(self, tmp_path):
         custom = tmp_path / "custom" / "dashboard.html"
-        out = dashboard_api.write_dashboard(tmp_path, output_path=custom)
+        out = write_dashboard(tmp_path, output_path=custom)
         assert out == custom
         assert out.exists()
 
@@ -70,9 +72,9 @@ class TestWriteDashboard:
 class TestDashboardPreloadedData:
     """Dashboard with all three data blobs pre-loaded (not loaded from disk)."""
 
-    def test_preloaded_refinery_token_evidence(self, dashboard_api, tmp_path):
+    def test_preloaded_refinery_token_evidence(self, tmp_path):
         """When all three data args are provided, dashboard skips disk reads."""
-        html = dashboard_api.build_dashboard_html(
+        html = build_dashboard_html(
             tmp_path,
             refinery_data={
                 "stage_count": 1,
