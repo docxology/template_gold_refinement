@@ -8,14 +8,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from analysis_pipeline import (
+from template_gold_refinement.analysis_pipeline import (
     refinery_results_payload,
     reverse_assay_payload,
     token_plan_payload,
 )
-from composition import generate_token_plan
-from config import load_gold_refinement_config
-from refinery import CANONICAL_STAGES, run_refinery
+from template_gold_refinement.composition import generate_token_plan
+from template_gold_refinement.config import load_gold_refinement_config
+from template_gold_refinement.refinery import CANONICAL_STAGES, run_refinery
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 

@@ -16,12 +16,13 @@ import yaml
 from template_gold_refinement.composition import generate_token_plan
 from template_gold_refinement.config import load_gold_refinement_config
 from template_gold_refinement.manuscript_variables import generate_variables, save_variables
+from template_gold_refinement.parsing import manuscript_directory
 
 # --------------------------------------------------------------------------- #
 # Helpers
 # --------------------------------------------------------------------------- #
 
-_DOC_ONLY = frozenset({"AGENTS.md", "README.md", "SYNTAX.md"})
+_DOC_ONLY = frozenset({"AGENTS.md", "MANUSCRIPT_STATUS.md", "README.md", "SYNTAX.md"})
 _TOKEN_RE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 
 
@@ -185,7 +186,7 @@ def test_real_project_expanded_token_surface():
         "AUTHORING_BOUNDARY_TERM_2",
     ):
         assert token in v
-    config_bytes = (project_root / "manuscript/config.yaml").read_bytes()
+    config_bytes = (manuscript_directory(project_root) / "config.yaml").read_bytes()
     config = load_gold_refinement_config(project_root)
     plan = generate_token_plan(config)
     original_rows = {
@@ -221,7 +222,7 @@ def test_real_project_expanded_token_surface():
         prefix, index = str(row["source"]).rsplit("[", 1)
         assert f"`{prefix}`[{index}" in v["TOKEN_PROVENANCE_TABLE"]
         assert v[name] == row["value"]
-    assert (project_root / "manuscript/config.yaml").read_bytes() == config_bytes
+    assert (manuscript_directory(project_root) / "config.yaml").read_bytes() == config_bytes
     assert generate_token_plan(config) == plan
 
 
@@ -362,9 +363,8 @@ def test_all_manuscript_tokens_are_generated(tmp_path):
     the manuscript references tokens from the full config's slots.
     """
     project_root = Path(__file__).resolve().parent.parent
-    manuscript_dir = project_root / "manuscript"
-    if not manuscript_dir.is_dir():
-        pytest.skip("manuscript/ directory not found; skipping cross-reference check")
+    manuscript_dir = manuscript_directory(project_root)
+    assert manuscript_dir.is_dir(), "manuscript source directory not found"
 
     # Use the real project root so all configured slots are present
     produced = set(generate_variables(project_root))
@@ -392,13 +392,40 @@ def test_execution_procedure_table_columns_fit_code_identifiers() -> None:
     Transformation keeps enough room for its prose cells to wrap.
     """
     project_root = Path(__file__).resolve().parents[1]
-    for relative in ("manuscript/02_methodology.md", "output/manuscript/02_methodology.md"):
-        lines = (project_root / relative).read_text(encoding="utf-8").splitlines()
+    manuscript_dir = manuscript_directory(project_root)
+    for path in (
+        manuscript_dir / "02_methodology.md",
+        project_root / "output" / "manuscript" / "02_methodology.md",
+    ):
+        lines = path.read_text(encoding="utf-8").splitlines()
         header = lines.index("| Phase | Input | Transformation | Output | Guard |")
         separator = [part.strip() for part in lines[header + 1].strip().strip("|").split("|")]
         assert all(set(part) == {"-"} for part in separator)
         counts = [len(part) for part in separator]
         widths = [count / sum(counts) * 576 for count in counts]
-        assert widths[1] >= 112, (relative, widths)
-        assert widths[2] >= 140, (relative, widths)
-        assert widths[3] >= 112, (relative, widths)
+        assert widths[1] >= 112, (path, widths)
+        assert widths[2] >= 140, (path, widths)
+        assert widths[3] >= 112, (path, widths)
+
+
+def test_staleness_uses_docs_manuscript_and_ignores_status_note(tmp_path):
+    """Standalone docs/manuscript sources resolve and MANUSCRIPT_STATUS.md is ignored."""
+    import time
+
+    root = tmp_path
+    source_dir = root / "docs" / "manuscript"
+    source_dir.mkdir(parents=True)
+    (source_dir / "config.yaml").write_text("paper:\n  title: Test\n", encoding="utf-8")
+    section = source_dir / "00_abstract.md"
+    section.write_text("# Abstract\n", encoding="utf-8")
+    (source_dir / "MANUSCRIPT_STATUS.md").write_text("# Status\n", encoding="utf-8")
+    out_dir = root / "output" / "manuscript"
+    out_dir.mkdir(parents=True)
+    out_file = out_dir / "00_abstract.md"
+    out_file.write_text("# Abstract\n", encoding="utf-8")
+    time.sleep(0.01)
+    out_file.touch()
+
+    variables = generate_variables(root)
+
+    assert variables["MANUSCRIPT_STALENESS"] == "fresh"

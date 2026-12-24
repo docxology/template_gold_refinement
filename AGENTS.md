@@ -26,7 +26,7 @@ manuscript composition via mega-madlib token injection.
 | Shared boolean coercion helper | `src/template_gold_refinement/coercion.py` |
 | Shared parsing and I/O helpers | `src/template_gold_refinement/parsing.py` |
 | Cover visualization (matplotlib composite figure) | `src/template_gold_refinement/cover_visualization.py` |
-| Experiment parameters and metadata | `manuscript/config.yaml` |
+| Experiment parameters and metadata | `docs/manuscript/config.yaml` |
 | Open follow-up scope | `TODO.md` |
 
 Generated counts and claim numbers belong in `output/data/manuscript_variables.json`
@@ -38,7 +38,7 @@ and hydrated manuscript output, not in hand-authored prose.
 | --- | --- |
 | `src/` | Domain logic only. Refinery, purity, config, composition, and variable generation here. Do not import `infrastructure.*`. |
 | `scripts/` | Thin orchestrators. They may put repo/project paths on `sys.path`, call `src/`, and delegate manuscript injection to the declared platform SDK. Domain `src/` remains SDK-free. |
-| `manuscript/` | Token shells plus metadata. Section prose, titles, and tables must resolve from generated variables. |
+| `docs/manuscript/` | Token shells plus metadata. Section prose, titles, and tables must resolve from generated variables. |
 | `tests/` | Real config/data/files only; no mocks. |
 | `output/` | Regeneratable artifacts. Never hand-edit generated Markdown, PDFs, reports, or figures; update the source owner and rerun the pipeline. |
 
@@ -72,7 +72,7 @@ numbers.
 
 ## Edit Rules
 
-- Add vocabulary in `manuscript/config.yaml` under `gold_refinement.lexicon`.
+- Add vocabulary in `docs/manuscript/config.yaml` under `gold_refinement.lexicon`.
 - Add refinement stages or modify purity targets in `src/template_gold_refinement/refinery.py` and
   `src/template_gold_refinement/purity.py` together — purity must increase monotonically across stages.
 - Change `src/template_gold_refinement/config.py` only when the schema changes, and cover new validation
@@ -112,8 +112,8 @@ A Hermes/agentskills.io-compatible skill for this exemplar lives at
 Load it when working inside this template to get when-to-use guidance,
 quick reference commands, and pitfalls.
 
-## Parent Docs
+## Parent Docs (template monorepo)
 
-- Template root: [`../../../AGENTS.md`](../../../AGENTS.md)
-- Publishing guide: [`../../../docs/guides/publishing-guide.md`](../../../docs/guides/publishing-guide.md) · Publishing module reference: [`../../../infrastructure/publishing/README.md`](../../../infrastructure/publishing/README.md) · Zenodo DOI strategy: [`../../../docs/guides/zenodo-doi-strategy.md`](../../../docs/guides/zenodo-doi-strategy.md) · Archival targets: [`../../../docs/maintenance/archival-targets.md`](../../../docs/maintenance/archival-targets.md)
-- Memory and decision records: [`../../../docs/rules/memory_and_decision_records.md`](../../../docs/rules/memory_and_decision_records.md)
+- Template root: [`docxology/template/AGENTS.md`](https://github.com/docxology/template/blob/main/AGENTS.md)
+- Publishing guide: [`docs/guides/publishing-guide.md`](https://github.com/docxology/template/blob/main/docs/guides/publishing-guide.md) · Publishing module reference: [`infrastructure/publishing/README.md`](https://github.com/docxology/template/blob/main/infrastructure/publishing/README.md) · Zenodo DOI strategy: [`docs/guides/zenodo-doi-strategy.md`](https://github.com/docxology/template/blob/main/docs/guides/zenodo-doi-strategy.md) · Archival targets: [`docs/maintenance/archival-targets.md`](https://github.com/docxology/template/blob/main/docs/maintenance/archival-targets.md)
+- Memory and decision records: [`docs/rules/memory_and_decision_records.md`](https://github.com/docxology/template/blob/main/docs/rules/memory_and_decision_records.md)

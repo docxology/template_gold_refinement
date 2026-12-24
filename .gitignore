@@ -8,5 +8,7 @@ __pycache__/
 # Local artifacts (aligned with template_textbook convention)
 htmlcov/
 coverage_project.json
+.coverage
+*.egg-info/
 .DS_Store
 .mypy_cache/
