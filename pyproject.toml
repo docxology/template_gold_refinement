@@ -76,8 +76,9 @@ exclude_lines = [
 [tool.uv]
 
 # Compatibility contract for this independent exemplar release.
+# Resolve the genuine matching SDK wheel from the template monorepo release.
 [tool.uv.sources]
-research-project-template = {path = "../../..", editable = true}
+research-project-template = { url = "https://github.com/docxology/template/releases/download/v5.3.0/research_project_template-5.3.0-py3-none-any.whl" }
 
 [tool.template]
 # Extra top-level `manuscript/config.yaml` blocks this project owns.

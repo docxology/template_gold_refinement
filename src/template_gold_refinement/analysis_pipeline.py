@@ -12,26 +12,17 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-try:
-    from .analogy_boundary import validate_analogy_boundary
-    from .composition import TokenPlan, generate_token_plan
-    from .config import GoldRefinementConfig, load_gold_refinement_config
-    from .dashboard import write_dashboard
-    from .domain_adapter import load_domain_profile
-    from .evidence import build_evidence_registry, write_evidence_registry
-    from .figures import generate_all_figures
-    from .refinery import RefineryResult, run_refinery, stages_to_target
-    from .transmission import validate_transmission_bookends
-except ImportError:  # pragma: no cover - plain-import fallback for script execution
-    from analogy_boundary import validate_analogy_boundary  # type: ignore[no-redef]
-    from composition import TokenPlan, generate_token_plan  # type: ignore[no-redef]
-    from config import GoldRefinementConfig, load_gold_refinement_config  # type: ignore[no-redef]
-    from dashboard import write_dashboard  # type: ignore[no-redef]
-    from domain_adapter import load_domain_profile  # type: ignore[no-redef]
-    from evidence import build_evidence_registry, write_evidence_registry  # type: ignore[no-redef]
-    from figures import generate_all_figures  # type: ignore[no-redef]
-    from refinery import RefineryResult, run_refinery, stages_to_target  # type: ignore[no-redef]
-    from transmission import validate_transmission_bookends  # type: ignore[no-redef]
+from figures import generate_all_figures
+
+from .analogy_boundary import validate_analogy_boundary
+from .composition import TokenPlan, generate_token_plan
+from .config import GoldRefinementConfig, load_gold_refinement_config
+from .dashboard import write_dashboard
+from .domain_adapter import load_domain_profile
+from .evidence import build_evidence_registry, write_evidence_registry
+from .parsing import manuscript_directory
+from .refinery import RefineryResult, run_refinery, stages_to_target
+from .transmission import validate_transmission_bookends
 
 
 def refinery_results_payload(result: RefineryResult, gr_config: GoldRefinementConfig) -> dict[str, object]:
@@ -126,7 +117,9 @@ def run_analysis(project_root: Path, registry_name: str) -> int:
     )
     print(f"Wrote {reverse_path}")
 
-    transmission = validate_transmission_bookends(project_root / "docs" / "manuscript")
+    transmission = validate_transmission_bookends(
+        manuscript_directory(project_root), project_root=project_root
+    )
     transmission_path = reports_dir / "transmission_bookends.json"
     transmission_path.write_text(json.dumps(transmission, indent=2), encoding="utf-8")
     print(f"Wrote {transmission_path}")

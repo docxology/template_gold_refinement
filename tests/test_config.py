@@ -17,6 +17,7 @@ from template_gold_refinement.config import (
     SlotSpec,
     load_gold_refinement_config,
 )
+from template_gold_refinement.parsing import manuscript_directory
 
 
 class TestSlotSpec:
@@ -61,7 +62,7 @@ class TestLoadConfig:
 
     def test_project_configured_rows_survive_parsing(self):
         project_root = Path(__file__).resolve().parent.parent
-        config_path = project_root / "manuscript" / "config.yaml"
+        config_path = manuscript_directory(project_root) / "config.yaml"
         raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))["gold_refinement"]
         cfg = load_gold_refinement_config(project_root)
         for field in (
@@ -82,9 +83,9 @@ class TestLoadConfig:
 
         register_project_schema_extension("template_gold_refinement", PROJECT_SCHEMA_EXTENSION)
         project_root = Path(__file__).resolve().parent.parent
-        config_path = project_root / "manuscript" / "config.yaml"
+        config_path = manuscript_directory(project_root) / "config.yaml"
         with caplog.at_level("WARNING"):
-            loaded = load_config(config_path)
+            loaded = load_config(config_path, project_name="template_gold_refinement")
         assert loaded is not None
         assert not any("Unknown config key 'gold_refinement'" in record.message for record in caplog.records)
 
@@ -462,3 +463,32 @@ class TestConfigBranchEdgeCases:
         )
         with pytest.raises(GoldRefinementConfigError, match="unknown purity-vector"):
             load_gold_refinement_config(root)
+
+
+def test_docs_manuscript_layout_is_loaded_without_top_level_manuscript(tmp_path):
+    """Standalone checkouts keep manuscript sources under docs/manuscript."""
+    source = manuscript_directory(Path(__file__).resolve().parent.parent) / "config.yaml"
+    exported = tmp_path / "docs" / "manuscript"
+    exported.mkdir(parents=True)
+    valid = yaml.safe_load(source.read_text(encoding="utf-8"))
+    valid["gold_refinement"]["seed"] = 654
+    (exported / "config.yaml").write_text(yaml.safe_dump(valid), encoding="utf-8")
+
+    cfg = load_gold_refinement_config(tmp_path)
+
+    assert cfg.seed == 654
+    assert len(cfg.slots) == 11
+    assert len(cfg.contribution_claims) == 9
+
+
+def test_packaged_config_supports_root_manuscript_layout(tmp_path):
+    """Monorepo checkouts with a populated top-level manuscript/ stay supported."""
+    source = manuscript_directory(Path(__file__).resolve().parent.parent) / "config.yaml"
+    manuscript = tmp_path / "manuscript"
+    manuscript.mkdir()
+    valid = yaml.safe_load(source.read_text(encoding="utf-8"))
+    valid["gold_refinement"]["seed"] = 655
+    (manuscript / "config.yaml").write_text(yaml.safe_dump(valid), encoding="utf-8")
+    (manuscript / "00_abstract.md").write_text("# Abstract\n", encoding="utf-8")
+
+    assert load_gold_refinement_config(tmp_path).seed == 655

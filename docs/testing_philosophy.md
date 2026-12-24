@@ -18,7 +18,7 @@ dashboard/policy/cover/security/boundary surfaces. The full file map with
 coverage areas lives in [`../tests/AGENTS.md`](../tests/AGENTS.md).
 
 Live test count and achieved coverage are generated — see
-[`docs/_generated/COUNTS.md`](../../../../docs/_generated/COUNTS.md); do not
+[`docs/_generated/COUNTS.md`](https://github.com/docxology/template/blob/main/docs/_generated/COUNTS.md); do not
 copy measured percentages into this file.
 
 ## Key invariants tested
