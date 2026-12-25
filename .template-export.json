@@ -136,6 +136,6 @@
   "infrastructure_version": "5.3.0",
   "resource_dependencies": [],
   "schema_version": 2,
-  "source_commit": "282a59a5bc45603f91a1c9423493e6db0816fbf5",
+  "source_commit": "03f7e84b3ef8948df3ef584aca41562e85903892",
   "source_project": "templates/template_gold_refinement"
 }
