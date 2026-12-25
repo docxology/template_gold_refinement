@@ -91,6 +91,16 @@ def _failure(config: Any, name: str) -> tuple[str, str]:
     return _FALLBACK_FAILURES[name]
 
 
+def _config_source(config: Any) -> str:
+    return str(getattr(config, "source_path", "manuscript/config.yaml"))
+
+
+def _manuscript_file(config: Any, filename: str) -> str:
+    source = _config_source(config)
+    parent = source.rsplit("/", 1)[0] if "/" in source else ""
+    return f"{parent}/{filename}" if parent else filename
+
+
 def _audit(config: Any, keyword: str, fallback: str) -> str:
     for item in _records(config, "audit_rules"):
         text = f"{item.get('name', '')} {item.get('check', '')}".lower()
@@ -126,7 +136,7 @@ def build_integrity_dimensions(config: Any) -> tuple[IntegrityDimension, ...]:
             lexicon_risk,
             3,
             5,
-            "manuscript/config.yaml#gold_refinement.lexicon",
+            f"{_config_source(config)}#gold_refinement.lexicon",
             _audit(config, "config", "tests/test_config.py"),
             "config",
             "config",
@@ -186,7 +196,7 @@ def build_integrity_dimensions(config: Any) -> tuple[IntegrityDimension, ...]:
             "A citation key could be unresolved or backed by malformed bibliography metadata.",
             4,
             5,
-            "manuscript/references.bib",
+            _manuscript_file(config, "references.bib"),
             "infrastructure.reference.citation validate",
             "bibliography",
             "bibliography",

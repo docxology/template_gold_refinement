@@ -397,6 +397,24 @@ class TestConfigBranchEdgeCases:
         # All known sections remain enabled
         assert len(cfg.enabled_sections) == len(SECTION_KEYS)
 
+    @pytest.mark.parametrize("raw", ["false", "0", "no", "off", False, 0])
+    def test_section_conditions_coerces_falsey_values(self, tmp_path, raw):
+        root = self._make_cfg_yaml(tmp_path, {"section_conditions": {"abstract": raw}})
+        cfg = load_gold_refinement_config(root)
+        assert "abstract" in cfg.disabled_sections
+
+    @pytest.mark.parametrize("raw", ["true", "1", "yes", "on", True, 1])
+    def test_section_conditions_coerces_truthy_values(self, tmp_path, raw):
+        root = self._make_cfg_yaml(tmp_path, {"section_conditions": {"abstract": raw}})
+        cfg = load_gold_refinement_config(root)
+        assert "abstract" in cfg.enabled_sections
+
+    @pytest.mark.parametrize("raw", ["maybe", 2, ["false"]])
+    def test_section_conditions_rejects_invalid_values(self, tmp_path, raw):
+        root = self._make_cfg_yaml(tmp_path, {"section_conditions": {"abstract": raw}})
+        with pytest.raises(GoldRefinementConfigError, match="section_conditions\\.abstract"):
+            load_gold_refinement_config(root)
+
     def test_narrative_moves_non_list_value_ignored(self, tmp_path):
         """narrative_moves with non-list value is ignored (branch 320→319)."""
         root = self._make_cfg_yaml(tmp_path, {"narrative_moves": {"abstract": "not_a_list"}})

@@ -22,14 +22,14 @@ same run's data.
 
 ```bash
 # Run the refinery analysis
-uv run python projects/templates/template_gold_refinement/scripts/refinement_analysis.py
+uv run python scripts/refinement_analysis.py
 
 # Generate manuscript variables (requires analysis outputs)
-uv run python projects/templates/template_gold_refinement/scripts/z_generate_manuscript_variables.py
+uv run python scripts/z_generate_manuscript_variables.py
 
 # Draft mode (allows N/A fallbacks when analysis is missing)
-uv run python projects/templates/template_gold_refinement/scripts/z_generate_manuscript_variables.py --allow-draft
+uv run python scripts/z_generate_manuscript_variables.py --allow-draft
 
 # Generate the cover visualization (requires analysis outputs)
-uv run python projects/templates/template_gold_refinement/scripts/zz_generate_cover_visualization.py
+uv run python scripts/zz_generate_cover_visualization.py
 ```

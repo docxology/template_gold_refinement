@@ -13,7 +13,8 @@ from typing import Any
 
 import yaml
 
-from .parsing import manuscript_directory
+from .coercion import coerce_bool
+from .parsing import manuscript_directory, manuscript_relative_path
 from .purity import PURITY_VECTOR_DIMENSIONS
 
 PROJECT_SCHEMA_EXTENSION = {"gold_refinement": dict}
@@ -185,6 +186,7 @@ class GoldRefinementConfig:
     reverse_assay_target: float = 0.9167
     reverse_assay_report_path: str = "output/reports/reverse_assay.json"
     purity_vector_dimensions: tuple[str, ...] = PURITY_VECTOR_DIMENSIONS
+    source_path: str = "manuscript/config.yaml"
 
     @property
     def enabled_sections(self) -> tuple[str, ...]:
@@ -215,14 +217,19 @@ def load_gold_refinement_config(
     """
     root = project_root or Path(__file__).resolve().parents[2]
     config_path = manuscript_directory(root) / "config.yaml"
+    source_path = manuscript_relative_path(root, "config.yaml")
     if not config_path.exists():
-        return _default_config()
+        defaults = _default_config()
+        defaults.source_path = source_path
+        return defaults
     with config_path.open("r") as f:
         data = yaml.safe_load(f) or {}
     gr_block = data.get("gold_refinement", {})
     if not gr_block:
-        return _default_config()
-    return _parse_config(gr_block)
+        defaults = _default_config()
+        defaults.source_path = source_path
+        return defaults
+    return _parse_config(gr_block, source_path=source_path)
 
 
 def _default_config() -> GoldRefinementConfig:
@@ -311,7 +318,7 @@ def _load_required_rows(
     return rows
 
 
-def _parse_config(gr: dict[str, Any]) -> GoldRefinementConfig:
+def _parse_config(gr: dict[str, Any], *, source_path: str = "manuscript/config.yaml") -> GoldRefinementConfig:
     seed = int(gr.get("seed", 431))
     depth = str(gr.get("composition_depth", "deep"))
     if depth not in COMPOSITION_DEPTHS:
@@ -356,7 +363,10 @@ def _parse_config(gr: dict[str, Any]) -> GoldRefinementConfig:
     if isinstance(sc_raw, dict):
         for k, v in sc_raw.items():
             if k in section_conditions:
-                section_conditions[k] = bool(v)
+                try:
+                    section_conditions[k] = coerce_bool(v, default=True, field_name=f"section_conditions.{k}")
+                except ValueError as exc:
+                    raise GoldRefinementConfigError(str(exc)) from exc
 
     section_titles = dict(DEFAULT_SECTION_TITLES)
     st_raw = gr.get("section_titles", {})
@@ -433,6 +443,7 @@ def _parse_config(gr: dict[str, Any]) -> GoldRefinementConfig:
         reverse_assay_target=reverse_target,
         reverse_assay_report_path=reverse_report_path,
         purity_vector_dimensions=dimensions,
+        source_path=source_path,
     )
 
 

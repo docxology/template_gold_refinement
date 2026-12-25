@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import re
 
 _DISPLAY_CODE_TOKEN = re.compile(r"`[^`\n]*`|[A-Za-z_][A-Za-z0-9_./:#*-]*")
@@ -142,6 +142,23 @@ FORMALISMS: tuple[Formalism, ...] = (
 )
 
 
+_MANUSCRIPT_CONFIG_SOURCE = "manuscript/config.yaml"
+
+
+def _resolve_manuscript_source(source: str, config_source: str | None) -> str:
+    if not config_source or not source.startswith(_MANUSCRIPT_CONFIG_SOURCE):
+        return source
+    return config_source + source[len(_MANUSCRIPT_CONFIG_SOURCE) :]
+
+
+def _resolved_formalisms(config_source: str | None) -> tuple[Formalism, ...]:
+    if not config_source:
+        return FORMALISMS
+    return tuple(
+        replace(item, source=_resolve_manuscript_source(item.source, config_source)) for item in FORMALISMS
+    )
+
+
 def formalism_count() -> int:
     """Process formalism count."""
     return len(FORMALISMS)
@@ -152,17 +169,18 @@ def equation_labels() -> tuple[str, ...]:
     return tuple(item.equation_label for item in FORMALISMS)
 
 
-def formalism_table_rows() -> str:
+def formalism_table_rows(*, config_source: str | None = None) -> str:
     """Process formalism table rows."""
     return "\n".join(
-        f"| {item.formalism_id} | {item.title} | [@{item.equation_label}] | `{item.source}` |" for item in FORMALISMS
+        f"| {item.formalism_id} | {item.title} | [@{item.equation_label}] | `{item.source}` |"
+        for item in _resolved_formalisms(config_source)
     )
 
 
-def formalism_equation_blocks() -> str:
+def formalism_equation_blocks(*, config_source: str | None = None) -> str:
     """Process formalism equation blocks."""
     blocks = []
-    for item in FORMALISMS:
+    for item in _resolved_formalisms(config_source):
         blocks.append(
             f"**{item.formalism_id}: {item.title}.** {item.statement}\n\n"
             f"$$\n{item.formula}\n$$ {{#{item.equation_label}}}\n\n"
@@ -171,17 +189,17 @@ def formalism_equation_blocks() -> str:
     return "\n\n".join(blocks)
 
 
-def formalism_traceability_rows() -> str:
+def formalism_traceability_rows(*, config_source: str | None = None) -> str:
     """Process formalism traceability rows."""
     return "\n".join(
         f"| {item.formalism_id} | {item.equation_label} | {format_table_code(item.source)} | {item.statement} |"
-        for item in FORMALISMS
+        for item in _resolved_formalisms(config_source)
     )
 
 
-def formalism_records() -> list[dict[str, str]]:
+def formalism_records(*, config_source: str | None = None) -> list[dict[str, str]]:
     """Process formalism records."""
-    return [item.as_dict() for item in FORMALISMS]
+    return [item.as_dict() for item in _resolved_formalisms(config_source)]
 
 
 __all__ = [
