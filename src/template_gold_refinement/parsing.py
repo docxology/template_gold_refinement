@@ -62,6 +62,16 @@ def manuscript_directory(project_root: Path) -> Path:
     return exported if not canonical.is_dir() and exported.is_dir() else canonical
 
 
+def manuscript_relative_path(project_root: Path, *parts: str) -> str:
+    """Return a project-root-relative POSIX path inside the resolved manuscript tree."""
+    directory = manuscript_directory(project_root)
+    try:
+        relative = directory.relative_to(project_root)
+    except ValueError:
+        relative = Path(directory.name)
+    return relative.joinpath(*parts).as_posix()
+
+
 def load_manuscript_config(project_root: Path) -> dict[str, Any]:
     """Load manuscript config from a file."""
     return load_yaml_dict(manuscript_directory(project_root) / "config.yaml")

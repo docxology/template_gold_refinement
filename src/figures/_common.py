@@ -144,7 +144,7 @@ FIGURE_SPECS: tuple[FigureSpec, ...] = (
         ),
         "src/figures/diagrams.py::generate_token_heatmap",
         (
-            "manuscript/config.yaml#gold_refinement.lexicon",
+            "docs/manuscript/config.yaml#gold_refinement.lexicon",
             "src/template_gold_refinement/composition.py::generate_token_plan",
         ),
         "heatmap cells encode deterministic selected inventory index across seeds",
@@ -159,7 +159,7 @@ FIGURE_SPECS: tuple[FigureSpec, ...] = (
             "cells distinguish missing, partial, and complete gate coverage."
         ),
         "src/figures/diagrams.py::generate_integrity_gate_matrix",
-        ("manuscript/config.yaml#gold_refinement.audit_rules",),
+        ("docs/manuscript/config.yaml#gold_refinement.audit_rules",),
         "categorical matrix encodes missing, partial, and full coverage by gate surface",
     ),
     FigureSpec(
@@ -186,7 +186,7 @@ FIGURE_SPECS: tuple[FigureSpec, ...] = (
         ),
         "src/figures/diagrams.py::generate_implementation_circuit",
         (
-            "manuscript/config.yaml",
+            "docs/manuscript/config.yaml",
             "src/template_gold_refinement/refinery.py",
             "src/template_gold_refinement/composition.py",
             "src/template_gold_refinement/formalisms.py",
@@ -205,7 +205,7 @@ FIGURE_SPECS: tuple[FigureSpec, ...] = (
         ),
         "src/figures/diagrams.py::generate_claim_evidence_assay",
         (
-            "manuscript/config.yaml#gold_refinement.contribution_claims",
+            "docs/manuscript/config.yaml#gold_refinement.contribution_claims",
             "src/template_gold_refinement/evidence.py::build_evidence_registry",
         ),
         "support bars plus claim to evidence to boundary graph topology",

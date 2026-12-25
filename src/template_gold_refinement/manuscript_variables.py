@@ -44,7 +44,7 @@ from .integrity import (
     integrity_summary_line,
 )
 from .parsing import build_timestamp, load_json_object, load_manuscript_config, manuscript_directory
-from .purity import format_purity, purity_to_nines
+from .purity import PurityVector, format_purity, purity_to_nines
 from .refinery import run_refinery
 from .security_assay import (
     build_security_assay,
@@ -305,9 +305,9 @@ def _add_claim_and_evidence_variables(variables: dict[str, str], gr_config: Any,
 
     labels = equation_labels()
     variables["FORMALISM_COUNT"] = str(formalism_count())
-    variables["FORMALISM_TABLE_ROWS"] = formalism_table_rows()
-    variables["FORMALISM_EQUATION_BLOCKS"] = formalism_equation_blocks()
-    variables["FORMALISM_TRACEABILITY_TABLE"] = formalism_traceability_rows()
+    variables["FORMALISM_TABLE_ROWS"] = formalism_table_rows(config_source=gr_config.source_path)
+    variables["FORMALISM_EQUATION_BLOCKS"] = formalism_equation_blocks(config_source=gr_config.source_path)
+    variables["FORMALISM_TRACEABILITY_TABLE"] = formalism_traceability_rows(config_source=gr_config.source_path)
     variables["FORMALISM_EQUATION_LABELS"] = ", ".join(labels)
     variables["FORMALISM_EQUATION_REFS"] = ", ".join(f"[@{label}]" for label in labels)
 
@@ -334,6 +334,28 @@ def _add_integrity_variables(variables: dict[str, str], gr_config: Any, shared_e
     variables["INTEGRITY_DIMENSION_TABLE"] = integrity_dimension_table_rows(integrity_dimensions)
     variables["INTEGRITY_OWNER_TABLE"] = integrity_owner_table_rows(integrity_dimensions)
     variables["EVIDENCE_TIER_TABLE"] = evidence_tier_table_rows(evidence_tiers)
+
+
+def _add_purity_vector_variables(
+    variables: dict[str, str],
+    gr_config: Any,
+    project_root: Path,
+    token_plan: Any,
+) -> None:
+    claim_registry = build_evidence_registry(gr_config, project_root)
+    figure_quality = load_json_object(project_root / "output" / "reports" / "figure_quality_report.json")
+    figure_count = int(figure_quality.get("figure_count", 0) or 0)
+    passing_count = int(figure_quality.get("passing_count", 0) or 0)
+    vector = PurityVector(
+        stage_completion=1.0,
+        claim_support=claim_registry.support_rate if claim_registry.total_claims else 0.0,
+        token_provenance=1.0 if all(choice.source_key for choice in token_plan.choices) else 0.0,
+        figure_quality=(passing_count / figure_count) if figure_count else 0.0,
+    )
+    selected = vector.select(gr_config.purity_vector_dimensions)
+    variables["PURITY_VECTOR_DIMENSIONS"] = ", ".join(gr_config.purity_vector_dimensions)
+    variables["PURITY_VECTOR_DIMENSION_COUNT"] = str(len(gr_config.purity_vector_dimensions))
+    variables["PURITY_VECTOR_TABLE"] = "\n".join(f"| {name} | {value:.3f} |" for name, value in selected.items())
 
 
 # --------------------------------------------------------------------------- #
@@ -377,7 +399,7 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
             raise RequiredAnalysisInputUnavailable(
                 analysis_path,
                 f"Analysis outputs required but missing: {analysis_path}. "
-                "Run projects/templates/template_gold_refinement/scripts/refinement_analysis.py first.",
+                "Run scripts/refinement_analysis.py first.",
             ) from error
 
     token_plan = generate_token_plan(gr_config)
@@ -390,6 +412,7 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
     _add_figure_variables(variables, project_root)
     shared_evidence = _add_claim_and_evidence_variables(variables, gr_config, project_root)
     _add_integrity_variables(variables, gr_config, shared_evidence)
+    _add_purity_vector_variables(variables, gr_config, project_root, token_plan)
     variables["MANUSCRIPT_STALENESS"] = _detect_staleness(project_root)
 
     logger.info("Generated %d manuscript variables", len(variables))

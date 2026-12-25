@@ -91,17 +91,10 @@ numbers.
 ## Verification
 
 ```bash
-uv run pytest projects/templates/template_gold_refinement/tests/ \
-  --cov=projects/templates/template_gold_refinement/src --cov-fail-under=90
-uv run python scripts/pipeline/stage_02_analysis.py --project templates/template_gold_refinement
-uv run python scripts/pipeline/stage_03_render.py --project templates/template_gold_refinement
-uv run python scripts/pipeline/stage_04_validate.py --project templates/template_gold_refinement
-uv run python -m infrastructure.validation.cli prerender \
-  projects/templates/template_gold_refinement/manuscript --repo-root .
-uv run python -m infrastructure.validation.cli evidence \
-  projects/templates/template_gold_refinement \
-  --manuscript-dir projects/templates/template_gold_refinement/manuscript \
-  --fail-on-issues
+uv run pytest tests/ --cov=src --cov-fail-under=90
+uv run python scripts/refinement_analysis.py
+uv run python scripts/z_generate_manuscript_variables.py
+uv run python scripts/zz_generate_cover_visualization.py
 ```
 
 

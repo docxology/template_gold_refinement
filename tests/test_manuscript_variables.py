@@ -429,3 +429,23 @@ def test_staleness_uses_docs_manuscript_and_ignores_status_note(tmp_path):
     variables = generate_variables(root)
 
     assert variables["MANUSCRIPT_STALENESS"] == "fresh"
+
+
+def test_purity_vector_dimensions_change_emitted_table(tmp_path):
+    root = _make_minimal_project(tmp_path)
+    default_variables = generate_variables(root)
+    assert default_variables["PURITY_VECTOR_DIMENSION_COUNT"] == "4"
+    assert "stage_completion" in default_variables["PURITY_VECTOR_TABLE"]
+
+    config_path = root / "manuscript" / "config.yaml"
+    raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    raw["gold_refinement"]["purity_vector"] = {"dimensions": ["claim_support", "figure_quality"]}
+    config_path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+
+    variables = generate_variables(root)
+
+    assert variables["PURITY_VECTOR_DIMENSION_COUNT"] == "2"
+    assert variables["PURITY_VECTOR_DIMENSIONS"] == "claim_support, figure_quality"
+    assert "claim_support" in variables["PURITY_VECTOR_TABLE"]
+    assert "figure_quality" in variables["PURITY_VECTOR_TABLE"]
+    assert "stage_completion" not in variables["PURITY_VECTOR_TABLE"]

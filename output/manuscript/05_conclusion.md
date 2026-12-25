@@ -7,7 +7,7 @@ The gold-refinery pipeline demonstrates that a metallurgical analogy can be made
 - 5 refinery stages from ore (9K) to certification (nine-nines)
 - Final purity: 99.9999999% (nine-nines) (24K (nine-nines certified))
 - 24 tokens generated deterministically from seed 431
-- Config hash: 3043eb9292b38a5c
+- Config hash: 4074ba444a50c621
 - 7 source-owned formalisms with equation labels: eq:purity_functional, eq:monotone_refinery, eq:token_digest, eq:claim_support, eq:integrity_vector, eq:certification_predicate, eq:adversarial_assay
 - Claim-support status: 9/9 supported (passing)
 - 9 integrity dimensions with residual-risk scoring and owner/validator links.
@@ -17,7 +17,7 @@ The gold-refinery pipeline demonstrates that a metallurgical analogy can be made
 ## Forking responsibilities
 
 1. Remap metallurgical stages to domain operations
-2. Update lexicon categories in `manuscript/config.yaml`
+2. Update lexicon categories in `docs/manuscript/config.yaml`
 3. Add domain-specific evidence and validators
 4. Regenerate all outputs through the pipeline
 5. Do not hand-edit generated manuscript, PDFs, or figures
