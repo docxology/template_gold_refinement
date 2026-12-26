@@ -1,4 +1,4 @@
-# {{TITLE_DISCUSSION}} {#sec:discussion}
+# Discussion: Load-Bearing vs Rhetorical Analogy {#sec:discussion}
 
 ## Load-bearing vs rhetorical
 
@@ -6,7 +6,7 @@ The gold-refining analogy operates on two levels. **Rhetorically**, it provides 
 
 The pre-1800 metallurgy sources strengthen the analogy by making that relation historically concrete, but they also narrow it. They show several traditions of staged work - ancient extraction and testing, Renaissance printed metallurgy, seventeenth-century goldsmith standards, and eighteenth-century assay manuals - rather than one timeless method [@pliny_natural_history_33; @biringuccio_pirotechnia_1540; @agricola_de_re_metallica_1556; @badcock_touchstone_1678; @cramer_assaying_metals_1741]. The manuscript therefore imports structure, not authority: cupellation does not make citation review chemical, a hallmark does not make a rendered PDF legally certified, and a karat scale does not make local validation equivalent to external truth.
 
-The analogy is {{DISCUSSION_REFINEMENT_VERB}} the manuscript: it performs the refinement it describes. Its {{DISCUSSION_BOUNDARY_TERM_1}} is equally important. Gold refining can model staged purification, but it cannot certify domain truth unless the fork supplies a real {{DISCUSSION_BOUNDARY_TERM_2}} and evidence source.
+The analogy is smelting the manuscript: it performs the refinement it describes. Its fork obligation is equally important. Gold refining can model staged purification, but it cannot certify domain truth unless the fork supplies a real domain validator and evidence source.
 
 The added implementation and claim-assay figures sharpen that boundary. They show that "purity" is not a free-standing aesthetic judgment. It is a local statement about whether source-owned stages, generated artifacts, claim ledgers, figure registries, and validation commands agree. The figures therefore make a negative claim as important as the positive one: when a fork lacks a validator, a ledger, or a source artifact, the metaphor must stop at analogy and cannot be promoted to certification. That boundary follows reproducibility scholarship as much as metaphor theory: formal traceability can support rerunning and auditing, but it cannot by itself establish external validity [@peng2011reproducible; @wilkinson2016fair; @ioannidis2005false].
 
@@ -24,13 +24,30 @@ The same caution applies to checklist-shaped infrastructure. Reporting guideline
 
 | Mode | Risk | Detection | Mitigation |
 |------|------|-----------|------------|
-{{FAILURE_MODES_TABLE}}
+| Non-monotone purity | A stage has lower output purity than input. | `assert_monotone_increase` raises `ValueError`. | Fix stage purity targets in `src/template_gold_refinement/refinery.py`. |
+| Empty lexicon category | A required lexicon category is empty or missing. | Config validation raises `GoldRefinementConfigError`. | Add vocabulary to `docs/manuscript/config.yaml`. |
+| Unresolved token | A manuscript placeholder has no generated variable. | `test_all_manuscript_tokens_are_generated` fails. | Add variable in `src/template_gold_refinement/manuscript_variables.py`. |
+| Rhetorical-only analogy | The analogy is decorative with no operational mapping. | Review that each stage maps to a real infrastructure operation. | Connect stages to template pipeline operations. |
+| Undetected integrity gap | A high-severity failure mode is present but no owner, validator, or generated artifact makes it visible. | `build_integrity_dimensions` lists severity, detectability, owner, validator, and evidence surface. | Add or revise the source-owned integrity dimension before promoting the manuscript. |
+| Citation laundering | A real citation is used to make a stronger claim than the source supports. | Scope and evaluation prose separate analogy support, reproducibility support, and domain-evidence support. | Lower the claim boundary or add a source-owned validator before using certification language. |
+| Checklist theater | A fork treats filled reporting rows or passed template gates as proof of scientific validity. | Methods, scope, discussion, and evaluation prose separate completeness, traceability, and reproducibility from domain truth. | Add the field's reporting guideline, domain validators, and independent evidence before making compliance or validity claims. |
+| Executable-package ambiguity | A fork publishes a rendered manuscript without enough software, metadata, or version identity to rebuild the object. | Reproducibility, scope, evaluation, and authoring-contract prose require source-owned metadata, exact release citation, and regenerated output reports. | Record `software/template` release identity, preserve source-owned metadata, and rerun the full pipeline before publishing. |
+| Security theater | Security language is presented as compliance, secure-by-design proof, or scan evidence without generated artifacts. | Security assay rows require a threat, standard, evidence surface, validator, and claim boundary. | Keep security claims bounded to the configured assay unless validated scan receipts exist. |
+| Scan result laundering | A future scan summary is imported as prose without the artifact, receipt, and validator that produced it. | Authoring-contract and evaluation prose require scan artifacts before real Codex Security or Deep Security Scan findings are claimed. | Integrate only generated scan reports with evidence-registry alignment and explicit claim boundaries. |
 
 ## Design principles
 
 | Principle | Rationale |
 |-----------|-----------|
-{{DESIGN_PRINCIPLES_TABLE}}
+| Analogy is load-bearing | Each metallurgical stage maps to a real template-infrastructure operation, not mere decoration. |
+| Purity increases monotonically | The refinery pipeline guarantees strictly increasing purity from ore to certification. |
+| Token selection is deterministic | A fixed seed and lexicon produce the same injection plan across reruns. |
+| Configuration owns prose choices | Reviewers can inspect the declared language surface before generation. |
+| Generated output is disposable | The durable artifact is the regeneration contract, not hand-edited output. |
+| Scholarship sets boundaries | External sources can anchor analogy, reproducibility, and provenance claims, but they cannot expand local certification beyond what the source-owned evidence supports. |
+| Completeness is not validity | Checklist-shaped gates can show that required reporting surfaces are present and traceable, but they do not certify domain truth, study design quality, or absence of bias. |
+| Executable package is the object | Narrative, config, code, metadata, figures, reports, and rendered outputs must travel as a rebuildable package rather than as detached static prose. |
+| Adversarial purity is bounded | Security standards frame threats and evidence requirements, but local certification cannot claim compliance or scan results without source-owned artifacts. |
 
 ## Analogy-break boundary
 

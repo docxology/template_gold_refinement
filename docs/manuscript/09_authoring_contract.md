@@ -4,9 +4,15 @@
 
 | Obligation | Requirement |
 |------------|-------------|
-{{AUTHORING_OBLIGATIONS_TABLE}}
+| Domain validator | Add domain-specific evidence before making domain claims beyond the exemplar. |
+| Config ownership | Keep lexicon and slots in config.yaml, not in generated prose. |
+| Regeneration contract | Regenerate outputs through the pipeline, not by hand-editing. |
+| Risk review | Treat high-residual-risk integrity dimensions as fork obligations before publication claims are expanded. |
+| AI and template disclosure | Disclose material AI, template, and automation assistance, and keep responsibility for accuracy and claim boundaries with named human authors. |
+| Software and package citation | Cite the exact software/template release and preserve enough metadata for readers to identify and rebuild the executable manuscript object. |
+| Security evidence boundary | Treat security standards and Codex Security scan phases as scoped guidance unless generated scan artifacts and receipts are present. |
 
-The authoring boundary tokens for this section are {{AUTHORING_BOUNDARY_TERM_1}} and {{AUTHORING_BOUNDARY_TERM_2}}. They mark the point where an author must either add new evidence and validators or lower the claim from certification to analogy.
+The authoring boundary tokens for this section are analogy boundary and non-claim. They mark the point where an author must either add new evidence and validators or lower the claim from certification to analogy.
 
 Authorship remains accountable even when composition is deterministic. The token plan can explain which configured phrase entered which section, but it cannot take responsibility for whether the resulting claim is fair, cited, or appropriately bounded. Human authors must review the generated text against the source evidence, especially when the prose imports metaphorical force from metallurgy or borrows authority from reproducibility standards.
 
