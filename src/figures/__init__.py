@@ -12,6 +12,8 @@ charts), :mod:`.diagrams` (graph and matrix diagrams), and :mod:`.registry`
 
 from __future__ import annotations
 
+__version__ = "0.2.0"
+
 from ._common import (
     FIGURE_SPECS,
     FigureSpec,
