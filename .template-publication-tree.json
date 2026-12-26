@@ -32,9 +32,25 @@
       "mode": 420,
       "sha256": "f7e8689307f5a9795415128b36e50c9374f49ddea282a3e7efb3e7feef9f8e3a"
     },
+    ".github/checks/_docxology_standard/__init__.py": {
+      "mode": 420,
+      "sha256": "3c4ca86c7845bc16c799d5683efe593a5df4ad1660bf75b31449162d940c0160"
+    },
+    ".github/checks/_docxology_standard/manuscript.py": {
+      "mode": 420,
+      "sha256": "edc95cb4dab45cd859b62d303c62e5232b8c3d0f60fa666564701a42b2a89cdc"
+    },
+    ".github/checks/render_manuscript.py": {
+      "mode": 420,
+      "sha256": "1ed5968e904581a72a3fcba901eeb72e84149d0d100a288c42f9d28c079d02f1"
+    },
     ".github/workflows/ci.yml": {
       "mode": 420,
       "sha256": "1b8a605d00f4805c8281d1528fa69d13421314df9216c3ea1246af16058bd75b"
+    },
+    ".github/workflows/manuscript-validation.yml": {
+      "mode": 420,
+      "sha256": "150bd474ab1ff1550958213f2f93c808853f36ce22e9fc29f3ad7f56e2fa54f4"
     },
     ".gitignore": {
       "mode": 420,
@@ -45,8 +61,8 @@
       "sha256": "1253c91eccb2aac1c6ff2ac03fd69c1aaa0b221abd3d1bf5b563c12602452b4e"
     },
     ".template-export.json": {
-      "mode": 384,
-      "sha256": "6adf3aa93dbdee5424ca7ced75f8bdd55f14b9a8ca2340026f3e7656388fcfff"
+      "mode": 420,
+      "sha256": "dbccce4da005655d220d0d073db14e7778bd5de6b51cf347bde504b79d6b9c93"
     },
     ".zenodo.json": {
       "mode": 420,
@@ -57,6 +73,7 @@
       "sha256": "cbc7b54c2385cd4d03c033cb56733bf20a5c83ff0ccdc278c341f8c5c8fa76fe"
     },
     "CHANGELOG.md": {
+      "mode": 420,
       "sha256": "89056ccd038e337dc85d41d64f63fd2e2a3e63914e531b2707d1a0e936a0669a"
     },
     "CITATION.cff": {
@@ -64,6 +81,7 @@
       "sha256": "bc954c6fe48f65a282a22cb30a4b5c7e707013d115c3072f4b245b5874fafeae"
     },
     "CONTRIBUTING.md": {
+      "mode": 420,
       "sha256": "d6a0824ca6ceecc107478a53433cd30207a27d089dcc8808530bb06abebe1966"
     },
     "LICENSE": {
@@ -87,6 +105,7 @@
       "sha256": "7ab30d37dca022ef0576aedf29506efe012a52e21cd88cbe711031eb6d6d04c6"
     },
     "compliance_profile.yaml": {
+      "mode": 420,
       "sha256": "5328d92553090bf9bb91b1b19813086eba680a8e8df06524f4816f6a11742a2c"
     },
     "data/AGENTS.md": {
@@ -122,6 +141,7 @@
       "sha256": "2b1beb7b7cd515e5a33b32edd9662a1837c27b25062ab255a6ea1387651d93eb"
     },
     "docs/api/index.md": {
+      "mode": 420,
       "sha256": "ed725d2f34baa7d69c29d74f74a37191c35271e7abcb95fe40693a4903461084"
     },
     "docs/architecture.md": {
@@ -129,6 +149,7 @@
       "sha256": "fe2525337989921377551d3027ec42325cca2620436c8c277d83d2b17273bc76"
     },
     "docs/documentation-index.md": {
+      "mode": 420,
       "sha256": "0aa01a4d4b9375f6f303da7ba5e0f45d326372ab6566de18297e31c2299c53fc"
     },
     "docs/domain_fork_guide.md": {
@@ -140,15 +161,19 @@
       "sha256": "1af0de03c5fd7f53d378ad948f22cb05fd2d2ceee37644650e80dd2d6fd77764"
     },
     "docs/guides/getting-started.md": {
+      "mode": 420,
       "sha256": "e5228d83d0a737eb5a4d23f5b6afdd341edfcb6f7a2f61ac84a420a35e6593ab"
     },
     "docs/guides/manuscript-rendering.md": {
+      "mode": 420,
       "sha256": "e28422add036b4f5cca30125d39444094ef754466229ec0e1b3d1add16f16640"
     },
     "docs/guides/testing.md": {
+      "mode": 420,
       "sha256": "08e3aff17c0c87abadedc7cc53a87f088642b9cea4fdddc9d6032a120cb8ab2f"
     },
     "docs/guides/versioning-and-releases.md": {
+      "mode": 420,
       "sha256": "e99b8f40285964d27dec3a38f3dd80c7612f17d00a8a9580e23395950791b558"
     },
     "docs/manuscript/00_000_transmission_begin.md": {
@@ -224,6 +249,7 @@
       "sha256": "0154bb30534678b566a64cda597e8ce2e831c8c1ca28d6de9b285c5f64c66a53"
     },
     "docs/manuscript/figures/README.md": {
+      "mode": 420,
       "sha256": "cdea6c5117f1eff49bc0d39702832e0a4258f27eb31a7e5ba996e7eca2569be8"
     },
     "docs/manuscript/layer_contract.yaml": {
@@ -251,9 +277,11 @@
       "sha256": "9aa2c93ccf55a134dd11ffe11d051a0d6803d77a0e6a40f84d41efcd00e1cd16"
     },
     "docs/releases/v0.2.0.md": {
+      "mode": 420,
       "sha256": "08f4145cc585c1d34d7ec1fd32172d463422c89646d3208a2e88799d151819c4"
     },
     "docs/repository-standard.md": {
+      "mode": 420,
       "sha256": "07e69de9ba3169f9a594eb5644aa9a589af202ca8525f076f500f8e8d167e291"
     },
     "docs/standalone.md": {
@@ -277,6 +305,7 @@
       "sha256": "7ca2e8c5fb0ea5e77c04e4f961c703bf22e7a96bdbf2ed6419139ac868940702"
     },
     "docs/verification.md": {
+      "mode": 420,
       "sha256": "482b1e1f123ad9307b3fff29dee1987d63de3d9993a41feb467b215a4d2dbb7a"
     },
     "domain_profile.yaml": {
@@ -292,6 +321,7 @@
       "sha256": "201e7308d64a8bd665bed2aa06873d0677007cdbe7b9ef67d1b84398160bf439"
     },
     "run.sh": {
+      "mode": 420,
       "sha256": "b3fa0f370c446a6b05c687d650958ce7eff33063fad8b551478a9e9292a23441"
     },
     "scripts/AGENTS.md": {
