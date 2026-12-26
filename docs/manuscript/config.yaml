@@ -506,3 +506,17 @@ gold_refinement:
       evidence_surface: "authoring contract and scope limitations"
       validator: "human source review plus citation and evidence validation"
       claim_boundary: "uses guidance to bound responsibilities, not to certify product security"
+files:
+- 00_000_transmission_begin.md
+- 00_abstract.md
+- 01_introduction.md
+- 02_methodology.md
+- 03_results.md
+- 04_discussion.md
+- 05_conclusion.md
+- 06_reproducibility.md
+- 07_scope.md
+- 08_evaluation.md
+- 09_authoring_contract.md
+- 99_999_transmission_end.md
+- preamble.md

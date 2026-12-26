@@ -4,9 +4,16 @@
 
 | Probe | Question | Passing signal | Artifact |
 |-------|----------|---------------|----------|
-{{QUALITY_PROBES_TABLE}}
+| Monotone purity | Does purity increase strictly across all refinery stages? | `assert_monotone_increase` passes on the purity sequence. | `src/template_gold_refinement/refinery.py` and `output/data/refinery_results.json` |
+| Token provenance | Can every selected token be traced to a category, section, value, and config key? | The token plan contains one row for each generated token. | `output/reports/token_plan.json` |
+| Karat grade correctness | Does each stage map to the correct karat grade? | `karat_for_purity` returns the expected grade for each stage. | `src/template_gold_refinement/purity.py` |
+| Integrity risk visibility | Can the manuscript identify high-severity integrity failures and the validator or artifact that detects them? | The integrity risk model emits dimensions, owners, residual risk scores, and evidence-tier rows. | `src/template_gold_refinement/integrity.py` and `output/figures/integrity_risk_matrix.png` |
+| Scholarship boundary | Do pre-1800 metallurgy references support the analogy, reproducibility, provenance, and source-domain framing without being used as evidence for universal manuscript-quality claims? | The scope, discussion, and evaluation sections cite historically bounded metallurgy scholarship while keeping certification local to source-owned gates. | `docs/manuscript/references.bib` and `docs/manuscript/07_scope.md` |
+| Reporting-guideline completeness | Does the manuscript distinguish checklist-style completeness from methodological validity? | The methods, scope, discussion, and evaluation sections cite reporting-guideline scholarship while explicitly limiting what the local gates prove. | `docs/manuscript/02_methodology.md`, `docs/manuscript/04_discussion.md`, `docs/manuscript/07_scope.md`, and `docs/manuscript/08_evaluation.md` |
+| Executable-compendium identity | Can a reader identify the executable package, metadata stack, software release, and generated artifacts needed to rebuild the manuscript? | The reproducibility, scope, evaluation, and authoring-contract sections cite executable-publication and software-citation scholarship while keeping preservation and portability claims bounded. | `docs/manuscript/06_reproducibility.md`, `docs/manuscript/07_scope.md`, `docs/manuscript/08_evaluation.md`, `docs/manuscript/09_authoring_contract.md`, `output/reports/evidence_registry.json`, and `output/reports/output_statistics.json` |
+| Adversarial assay boundary | Does security language distinguish declared threat scope from real scan evidence and external compliance? | The security assay emits threats, standards, evidence surfaces, validators, and claim boundaries without claiming Codex Security findings. | `src/template_gold_refinement/security_assay.py`, `docs/manuscript/config.yaml`, and `docs/manuscript/03_results.md` |
 
-The selected evaluation gate terms are {{EVALUATION_GATE_TERM_1}} and {{EVALUATION_GATE_TERM_2}}. They are intentionally narrower than peer review: they check source ownership, token coverage, figure registration, claim support, and rendering integrity before a human reviewer assesses the substantive analogy.
+The selected evaluation gate terms are prerender and citation validation. They are intentionally narrower than peer review: they check source ownership, token coverage, figure registration, claim support, and rendering integrity before a human reviewer assesses the substantive analogy.
 
 Evaluation uses three noninterchangeable levels. **Invariant tests** reject invalid executable states such as nonmonotone, discontinuous, or misordered stages. **Artifact checks** establish presence, readability, provenance, and registry parity. **Claim-boundary review** asks whether the prose says no more than those tests and artifacts support. Certification requires all applicable levels; a pass at one level cannot compensate for failure at another.
 
@@ -14,7 +21,17 @@ Evaluation uses three noninterchangeable levels. **Invariant tests** reject inva
 
 | Rule | Check | Test |
 |------|-------|------|
-{{AUDIT_RULES_TABLE}}
+| Purity monotonicity | Purity must strictly increase from stage to stage | tests/test_refinery.py |
+| Token determinism | Same seed and lexicon must produce same token plan | tests/test_composition.py |
+| Token coverage | Every manuscript a token placeholder must have a generated variable | tests/test_manuscript_variables.py |
+| Config validation | Invalid config must raise GoldRefinementConfigError | tests/test_config.py |
+| Figure generation | All figure generators must produce non-blank PNGs | tests/test_figures.py |
+| Integrity model coverage | Integrity dimensions must have unique IDs, owners, validators, and evidence surfaces | tests/test_integrity.py |
+| Scholarship boundary | Pre-1800 metallurgy citations must anchor framing and limitations without substituting for domain validation | prerender citation/evidence validation plus human source review |
+| Reporting-guideline boundary | Checklist-style completeness must not be represented as methodological validity or external reporting compliance | prerender citation/evidence validation plus human source review |
+| AI/template accountability | Tool assistance must not be represented as authorship or independent responsibility | authoring-contract source review plus publication-ethics citation check |
+| Executable-package identity | The manuscript must distinguish a regenerated local package from long-term archival preservation or universal executable-paper compliance | reproducibility source review plus output statistics and evidence-registry validation |
+| Security assay boundary | Security standards and scan phases must be represented as scoped guidance unless generated scan artifacts exist | tests/test_security_assay.py and manuscript source review |
 
 The audit rules are summarized visually in [@fig:integrity_gate_matrix] and algebraically in [@eq:integrity_vector]. A failed audit rule should block certification language even if the PDF renders.
 

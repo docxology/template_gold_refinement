@@ -1,52 +1,92 @@
-# {{TITLE_RESULTS}} {#sec:results}
+# Results: Purity Progression and Karat Grading {#sec:results}
 
-The canonical run completed {{REFINERY_NUM_STAGES}} ordered, continuous stages and reached the configured terminal state of {{REFINERY_FINAL_PURITY}} ({{REFINERY_FINAL_KARAT}}). These values verify execution of the declared model; they are not empirical estimates of manuscript quality.
+The canonical run completed 5 ordered, continuous stages and reached the configured terminal state of 99.9999999% (nine-nines) (24K (nine-nines certified)). These values verify execution of the declared model; they are not empirical estimates of manuscript quality.
 
 ## Purity progression
 
-{{FIGURE_PURITY_PROGRESSION}}
+![Purity progression across the five refinery stages from ore (9K) to nine-nines certification.](../figures/purity_progression.png){#fig:purity_progression}
 
 | Stage | Name | Output purity | Karat | Gain |
 |-------|------|--------------|-------|------|
-{{STAGE_TABLE_ROWS}}
+| 1 | ore | 37.50% | 9K | Extract raw gold-bearing ore from the earth |
+| 2 | smelting | 75.00% | 18K | Heat ore to separate gold from slag and dross |
+| 3 | assaying | 91.67% | 22K | Test a sample to determine gold content and impurities |
+| 4 | cupellation | 99.900% | 24K | Refine by blowing air through molten lead-gold alloy |
+| 5 | certification | 99.9999999% (nine-nines) | 24K (nine-nines certified) | Certify purity grade and stamp hallmark |
 
 ## Karat grading scale
 
-{{FIGURE_KARAT_GRADING}}
+![Gold karat grading scale (9K–24K + nine-nines) with refinery stage markers.](../figures/karat_grading.png){#fig:karat_grading}
 
 ## Final certification
 
-- **Final purity:** {{REFINERY_FINAL_PURITY}}
-- **Final karat:** {{REFINERY_FINAL_KARAT}}
-- **Total purity gain:** {{REFINERY_TOTAL_GAIN}}
-- **Nine-nines certified:** {{REFINERY_IS_CERTIFIED}}
-- **Nines count:** {{REFINERY_FINAL_NINES}}
+- **Final purity:** 99.9999999% (nine-nines)
+- **Final karat:** 24K (nine-nines certified)
+- **Total purity gain:** 90.00%
+- **Nine-nines certified:** Yes
+- **Nines count:** 9
 
 ## Token plan summary
 
-The mega-madlib engine generated {{TOKEN_COUNT}} tokens from seed {{TOKEN_SEED}} across {{CONFIG_NUM_LEXICON_CATEGORIES}} lexicon categories.
+The mega-madlib engine generated 24 tokens from seed 431 across 8 lexicon categories.
 
-{{FIGURE_TOKEN_DENSITY}}
+![Mega-madlib token distribution across manuscript sections and lexicon categories.](../figures/token_density.png){#fig:token_density}
 
 ### Category distribution
 
 | Category | Count |
 |----------|-------|
-{{TOKEN_CATEGORY_TABLE}}
+| boundary_terms | 4 |
+| evidence_terms | 5 |
+| gate_terms | 5 |
+| integrity_terms | 2 |
+| manuscript_terms | 2 |
+| metallurgical_terms | 3 |
+| purity_adjectives | 2 |
+| refinement_verbs | 1 |
 
 ### Section distribution
 
 | Section | Token count |
 |---------|-----------|
-{{TOKEN_SECTION_TABLE}}
+| authoring_contract | 2 |
+| discussion | 3 |
+| evaluation | 2 |
+| introduction | 2 |
+| methodology | 8 |
+| reproducibility | 2 |
+| results | 5 |
 
 ### Provenance trace
 
 | Variable | Category | Value | Section | Source |
 |----------|----------|-------|---------|--------|
-{{TOKEN_PROVENANCE_TABLE}}
+| `AUTHORING_BOUNDARY_TERM_1` | `boundary_terms` | analogy boundary | `authoring_contract` | `docs/manuscript/config.yaml#gold_refinement.lexicon.boundary_terms`[1] |
+| `AUTHORING_BOUNDARY_TERM_2` | `boundary_terms` | non-claim | `authoring_contract` | `docs/manuscript/config.yaml#gold_refinement.lexicon.boundary_terms`[4] |
+| `DISCUSSION_BOUNDARY_TERM_1` | `boundary_terms` | fork obligation | discussion | `docs/manuscript/config.yaml#gold_refinement.lexicon.boundary_terms`[2] |
+| `DISCUSSION_BOUNDARY_TERM_2` | `boundary_terms` | domain validator | discussion | `docs/manuscript/config.yaml#gold_refinement.lexicon.boundary_terms`[3] |
+| `DISCUSSION_REFINEMENT_VERB` | `refinement_verbs` | smelting | discussion | `docs/manuscript/config.yaml#gold_refinement.lexicon.refinement_verbs`[3] |
+| `EVALUATION_GATE_TERM_1` | `gate_terms` | prerender | evaluation | `docs/manuscript/config.yaml#gold_refinement.lexicon.gate_terms`[0] |
+| `EVALUATION_GATE_TERM_2` | `gate_terms` | citation validation | evaluation | `docs/manuscript/config.yaml#gold_refinement.lexicon.gate_terms`[3] |
+| `INTRO_INTEGRITY_TERM_1` | `integrity_terms` | source tier | introduction | `docs/manuscript/config.yaml#gold_refinement.lexicon.integrity_terms`[1] |
+| `INTRO_INTEGRITY_TERM_2` | `integrity_terms` | evidence spine | introduction | `docs/manuscript/config.yaml#gold_refinement.lexicon.integrity_terms`[0] |
+| `METHOD_GATE_TERM_1` | `gate_terms` | evidence validation | methodology | `docs/manuscript/config.yaml#gold_refinement.lexicon.gate_terms`[1] |
+| `METHOD_GATE_TERM_2` | `gate_terms` | figure registry check | methodology | `docs/manuscript/config.yaml#gold_refinement.lexicon.gate_terms`[2] |
+| `METHOD_GATE_TERM_3` | `gate_terms` | citation validation | methodology | `docs/manuscript/config.yaml#gold_refinement.lexicon.gate_terms`[3] |
+| `METHOD_MANUSCRIPT_TERM_1` | `manuscript_terms` | evidence | methodology | `docs/manuscript/config.yaml#gold_refinement.lexicon.manuscript_terms`[4] |
+| `METHOD_MANUSCRIPT_TERM_2` | `manuscript_terms` | evidence | methodology | `docs/manuscript/config.yaml#gold_refinement.lexicon.manuscript_terms`[4] |
+| `METHOD_METAL_TERM_1` | `metallurgical_terms` | assaying | methodology | `docs/manuscript/config.yaml#gold_refinement.lexicon.metallurgical_terms`[1] |
+| `METHOD_METAL_TERM_2` | `metallurgical_terms` | parting | methodology | `docs/manuscript/config.yaml#gold_refinement.lexicon.metallurgical_terms`[3] |
+| `METHOD_METAL_TERM_3` | `metallurgical_terms` | smelting | methodology | `docs/manuscript/config.yaml#gold_refinement.lexicon.metallurgical_terms`[2] |
+| `REPRO_EVIDENCE_TERM_1` | `evidence_terms` | fact registry | reproducibility | `docs/manuscript/config.yaml#gold_refinement.lexicon.evidence_terms`[0] |
+| `REPRO_EVIDENCE_TERM_2` | `evidence_terms` | figure registry | reproducibility | `docs/manuscript/config.yaml#gold_refinement.lexicon.evidence_terms`[3] |
+| `RESULTS_EVIDENCE_TERM_1` | `evidence_terms` | artifact manifest | results | `docs/manuscript/config.yaml#gold_refinement.lexicon.evidence_terms`[1] |
+| `RESULTS_EVIDENCE_TERM_2` | `evidence_terms` | figure registry | results | `docs/manuscript/config.yaml#gold_refinement.lexicon.evidence_terms`[3] |
+| `RESULTS_EVIDENCE_TERM_3` | `evidence_terms` | token provenance | results | `docs/manuscript/config.yaml#gold_refinement.lexicon.evidence_terms`[4] |
+| `RESULTS_PURITY_ADJ_1` | `purity_adjectives` | unrefined | results | `docs/manuscript/config.yaml#gold_refinement.lexicon.purity_adjectives`[0] |
+| `RESULTS_PURITY_ADJ_2` | `purity_adjectives` | purified | results | `docs/manuscript/config.yaml#gold_refinement.lexicon.purity_adjectives`[1] |
 
-Selected purity adjectives for this section: {{RESULTS_PURITY_ADJ_1}}, {{RESULTS_PURITY_ADJ_2}}. Selected evidence terms: {{RESULTS_EVIDENCE_TERM_1}}, {{RESULTS_EVIDENCE_TERM_2}}, {{RESULTS_EVIDENCE_TERM_3}}.
+Selected purity adjectives for this section: unrefined, purified. Selected evidence terms: artifact manifest, figure registry, token provenance.
 
 ## Provenance flow
 
@@ -66,20 +106,20 @@ recording file paths. It is preserving causal custody from raw material through
 assay and final certification, so a later change to the stage model must move
 through the same graph, table, and validation surfaces.
 
-{{FIGURE_PROVENANCE_SANKEY}}
+![Provenance trace: ore → stages → certification purity flow.](../figures/provenance_sankey.png){#fig:provenance_sankey}
 
 ## Purity vs claim support
 
 The purity-versus-claim-support view in [@fig:purity_claim_scatter] places two differently scoped measurements on explicit axes: stage output purity on the horizontal axis and the single project-level contribution-claim assay on the vertical axis. The same observed support rate is therefore repeated across stages. The figure does not fabricate a stagewise claim-support trajectory from a project-level aggregate.
 
-In the current generated assay, {{CLAIM_SUPPORT_SUPPORTED}} of {{CLAIM_SUPPORT_TOTAL}} contribution claims are supported ({{CLAIM_SUPPORT_RATE}}). The plot is diagnostic rather than correlational: five stage states and one ledger-level rate do not constitute independent observations suitable for association testing. Its purpose is to reveal disagreement between a late refinery state and weak overall claim support without combining the two into one score.
+In the current generated assay, 9 of 9 contribution claims are supported (100.00%). The plot is diagnostic rather than correlational: five stage states and one ledger-level rate do not constitute independent observations suitable for association testing. Its purpose is to reveal disagreement between a late refinery state and weak overall claim support without combining the two into one score.
 
-{{FIGURE_PURITY_CLAIM_SCATTER}}
+![Stage purity plotted against the single project-level claim-support assay.](../figures/purity_claim_scatter.png){#fig:purity_claim_scatter}
 
 ## Token selection sensitivity
 
 The token selection heatmap in [@fig:token_heatmap] turns the mega-madlib engine
-into an inspectable sensitivity surface. The manuscript uses seed {{TOKEN_SEED}}
+into an inspectable sensitivity surface. The manuscript uses seed 431
 for the reported token plan, but the figure asks a neighboring question: how do
 selected inventory indices move when seeds and lexicon categories vary? This is
 not a stochastic robustness claim. It is a deterministic audit of the digest
@@ -96,7 +136,7 @@ where a polished section appears stable but its wording is actually controlled
 by hidden or late-bound choices. The result is a sensitivity check on authoring
 machinery, not a claim that any particular synonym is scientifically superior.
 
-{{FIGURE_TOKEN_HEATMAP}}
+![Token selection heatmap: seed × category → selected index.](../figures/token_heatmap.png){#fig:token_heatmap}
 
 ## Integrity gate matrix
 
@@ -120,13 +160,13 @@ strengthening a claim. The result is intentionally local to this exemplar:
 coverage is measured against the specific audit rules configured here, not
 against a universal publication-readiness standard.
 
-{{FIGURE_INTEGRITY_GATE_MATRIX}}
+![Integrity-gate matrix linking audit rules to tests, manuscript surfaces, and generated artifacts.](../figures/integrity_gate_matrix.png){#fig:integrity_gate_matrix}
 
 ## Formalism traceability
 
 The formalism traceability view in [@fig:formalism_traceability] links each equation-backed formalism to the source surface that owns it. This is the visual counterpart to [@tbl:formalism_registry].
 
-The registry currently exposes {{FORMALISM_COUNT}} source-owned formalisms. The
+The registry currently exposes 7 source-owned formalisms. The
 figure makes their ownership legible by linking each formalism to its equation
 identifier and to the source surface that emits it. That linkage is important
 because equation labels can otherwise create a false sense of rigor: a numbered
@@ -144,7 +184,7 @@ traceability layer should change with it. That is the desired behavior: the
 formal layer is a generated contract, not hand-maintained mathematical
 ornamentation.
 
-{{FIGURE_FORMALISM_TRACEABILITY}}
+![Formalism traceability from source-owned equation identifiers to source evidence.](../figures/formalism_traceability.png){#fig:formalism_traceability}
 
 ## Implementation circuit
 
@@ -167,14 +207,14 @@ unsupported claim, the circuit points backward to the owning source surface
 rather than encouraging local patching of rendered Markdown. That direction of
 repair is central to the manuscript's definition of refinement.
 
-{{FIGURE_IMPLEMENTATION_CIRCUIT}}
+![Implementation circuit from config-owned ore through generated manuscript artifacts and validation feedback.](../figures/implementation_circuit.png){#fig:implementation_circuit}
 
 ## Claim-evidence assay
 
 The claim-evidence assay in [@fig:claim_evidence_assay] turns the assaying stage into a reader-facing diagnostic. Each bar is a contribution claim from `docs/manuscript/config.yaml`, and each annotation names the source file or symbol used to support it. This makes the contribution ledger inspectable at the same level as the purity plots: unsupported claims would appear as failed assays rather than remaining hidden in prose.
 
-The generated assay currently reports {{CLAIM_SUPPORT_SUPPORTED}} supported
-claims out of {{CLAIM_SUPPORT_TOTAL}}. The value of the figure is not the perfect
+The generated assay currently reports 9 supported
+claims out of 9. The value of the figure is not the perfect
 score by itself; it is the way the score is forced to name its evidence surface
 and boundary. A contribution claim is not merely present in prose. It must be
 registered, matched to supporting evidence, and assigned a boundary that tells
@@ -189,13 +229,13 @@ matters for the security and integrity extensions in this manuscript: a claim
 can be source-owned without becoming a compliance claim, and a generated assay
 can confirm local evidence without pretending to certify the wider supply chain.
 
-{{FIGURE_CLAIM_EVIDENCE_ASSAY}}
+![Claim-evidence assay showing supported contribution claims, evidence surfaces, and boundary classifications.](../figures/claim_evidence_assay.png){#fig:claim_evidence_assay}
 
 ## Scientific-integrity risk matrix
 
-The integrity risk matrix in [@fig:integrity_risk_matrix] plots severity against detectability for the {{INTEGRITY_DIMENSION_COUNT}} integrity dimensions in [@tbl:integrity_dimensions]. Bubble size encodes residual risk, while color encodes the source tier that owns the evidence surface. This makes boundary failures more visible than cosmetic source checks without hiding whether the support comes from config, source code, claim ledger, generated metric, artifact, bibliography, or validation gate. The matrix is intentionally local: it prioritizes where this exemplar needs source ownership, not where every future manuscript should focus.
+The integrity risk matrix in [@fig:integrity_risk_matrix] plots severity against detectability for the 9 integrity dimensions in [@tbl:integrity_dimensions]. Bubble size encodes residual risk, while color encodes the source tier that owns the evidence surface. This makes boundary failures more visible than cosmetic source checks without hiding whether the support comes from config, source code, claim ledger, generated metric, artifact, bibliography, or validation gate. The matrix is intentionally local: it prioritizes where this exemplar needs source ownership, not where every future manuscript should focus.
 
-The generated summary is: {{INTEGRITY_RISK_SUMMARY}} The matrix turns that
+The generated summary is: 9 integrity dimensions; highest residual risk is I4 (Analogy boundary) at 15. The matrix turns that
 summary into a triage surface. Severity asks how damaging a failure would be if
 it entered the manuscript. Detectability asks how readily the current project
 would catch it. Residual risk then becomes visible as size rather than being
@@ -212,7 +252,7 @@ every high-severity issue has already been eliminated. It shows which risks this
 exemplar has made inspectable and where future work would need to add stronger
 measurement before using stronger language.
 
-{{FIGURE_INTEGRITY_RISK_MATRIX}}
+![Scientific-integrity risk matrix plotting severity, detectability, residual risk, and owning evidence surface.](../figures/integrity_risk_matrix.png){#fig:integrity_risk_matrix}
 
 ## Evidence-tier ladder
 
@@ -220,7 +260,7 @@ The evidence-tier ladder in [@fig:evidence_tier_ladder] summarizes the evidence 
 
 The ladder complements the risk matrix by counting source tiers rather than
 plotting risks. When the shared evidence registry is available, the manuscript
-can report {{SHARED_EVIDENCE_FACT_COUNT}} source-tiered facts to the validation
+can report 958 source-tiered facts to the validation
 surface. When that registry is not available, the same figure falls back to the
 integrity model's configured tiers. Either way, the reader sees the evidentiary
 mix instead of receiving an undifferentiated assurance that evidence exists.
@@ -232,47 +272,80 @@ well-cited but not locally executable. A manuscript that leans only on tests may
 catch regressions while still failing to explain claim boundaries to readers.
 The ladder gives a compact audit of that mix, while [@tbl:evidence_tiers] keeps
 the counts visible in tabular form. Together they close the figure sequence by
-showing not only that the {{FIGURE_QUALITY_TOTAL}} public figures render, but
+showing not only that the 12 public figures render, but
 also which source tiers make their claims inspectable.
 
-{{FIGURE_EVIDENCE_TIER_LADDER}}
+![Evidence-tier ladder summarizing source tiers available to the shared template evidence registry.](../figures/evidence_tier_ladder.png){#fig:evidence_tier_ladder}
 
 | Source tier | Count | Role |
 |-------------|-------|------|
-{{EVIDENCE_TIER_TABLE}}
+| generated_metric | 706 | Numbers regenerated from project analysis |
+| artifact | 133 | Generated artifacts exposed to readers |
+| configuration | 55 | Evidence source tier |
+| bibliography | 47 | Reference records and citation metadata |
+| claim_ledger | 17 | Source-owned claim and fact declarations |
 : Evidence tiers used by the integrity model and shared registry when available. {#tbl:evidence_tiers}
 
 ## Adversarial security assay
 
-The adversarial assay reports {{SECURITY_ASSAY_SUMMARY}} {{SECURITY_ASSAY_BOUNDARY}} The rows are generated from `gold_refinement.security_assay` and are intentionally tabular rather than a new public figure, so the visual registry remains the stable {{FIGURE_QUALITY_TOTAL}}-figure contract.
+The adversarial assay reports 5 adversarial assay rows, 5 schema-complete, mapping threats and standards to local evidence surfaces, validators, and claim boundaries; completeness is a scope control, not completed scan findings. No Codex Security or Deep Security Scan findings are claimed unless a scan artifact is generated, validated, and cited. The rows are generated from `gold_refinement.security_assay` and are intentionally tabular rather than a new public figure, so the visual registry remains the stable 12-figure contract.
 
 | ID | Threat | Standard or guidance | Evidence surface | Validator or gate | Claim boundary |
 |----|--------|----------------------|------------------|-------------------|----------------|
-{{SECURITY_ASSAY_TABLE}}
+| S1 | implicit trust in generated artifacts | NIST SP 800-207 zero trust | `output/reports/evidence_registry.json` and `src/template_gold_refinement/security_assay.py` | `infrastructure.validation.cli` evidence --fail-on-issues | documents a verification posture, not a deployed zero-trust architecture |
+| S2 | incomplete secure-development evidence | NIST SP 800-218 secure software development framework | `tests/`, pre-render validation, and claim ledger | project test suite and template validation gates | maps local practices to SSDF concepts without claiming SSDF compliance |
+| S3 | supply-chain or build provenance compromise | SLSA v1.2, Sigstore, SPDX, and CycloneDX | config hash, artifact counts, and publication metadata | pipeline regeneration and artifact registry checks | identifies provenance requirements but does not assert signed SBOM or provenance is present |
+| S4 | unvalidated vulnerability narrative | MITRE ATT&CK and Codex Security scan phases | security assay table and future scan artifacts | Codex Security threat-model, discovery, validation, and attack-path receipts when run | no real scan finding is claimed in this manuscript pass |
+| S5 | secure-by-design overclaim | CISA Secure by Design | authoring contract and scope limitations | human source review plus citation and evidence validation | uses guidance to bound responsibilities, not to certify product security |
 : Source-owned adversarial security assay. {#tbl:security_assay}
 
 ## Contribution claims
 
 | Claim | Statement | Evidence | Boundary |
 |-------|-----------|----------|----------|
-{{CONTRIBUTION_CLAIMS_TABLE}}
+| Five-stage refinery | The refinery pipeline has 5 canonical stages from ore to nine-nines. | `src/template_gold_refinement/refinery.py::CANONICAL_STAGES` | local |
+| Monotone purity | Purity increases strictly across all refinery stages. | `src/template_gold_refinement/purity.py::assert_monotone_increase` | local |
+| Nine-nines certification | The certification stage achieves 99.9999999% purity. | `src/template_gold_refinement/purity.py::NINE_NINES_PURITY` | local |
+| Deterministic tokens | Token selection is deterministic via seeded SHA-256 digest. | `src/template_gold_refinement/composition.py::_choose_value` | local |
+| Formalism registry | The manuscript exposes 7 source-owned formalisms with equation labels. | `src/template_gold_refinement/formalisms.py::FORMALISMS` | local |
+| Claim-support report separation | The project-local contribution-claim report is written to claim_support_registry.json. | `scripts/refinement_analysis.py::CLAIM_SUPPORT_REGISTRY_NAME` | local |
+| Implementation-linked visualizations | The manuscript includes generated visualizations that link the refinery analogy to source code, variables, evidence, and validation gates. | `src/figures/diagrams.py::generate_implementation_circuit` | local |
+| Scientific-integrity risk model | The manuscript includes a source-owned integrity risk model linking failure modes, validators, evidence surfaces, and fork obligations. | `src/template_gold_refinement/integrity.py::build_integrity_dimensions` | local |
+| Adversarial security assay | The manuscript includes a source-owned security assay mapping adversarial threats and standards to local evidence surfaces, validators, and claim boundaries. | `src/template_gold_refinement/security_assay.py::build_security_assay` | local |
 
-The project-local claim-support assay reports {{CLAIM_SUPPORT_SUPPORTED}} supported claims out of {{CLAIM_SUPPORT_TOTAL}} total claims, for {{CLAIM_SUPPORT_RATE}} support. Unsupported claims: {{CLAIM_SUPPORT_UNSUPPORTED}}. The generated project report path is `{{CLAIM_SUPPORT_REGISTRY_PATH}}`; the shared template evidence report remains `output/reports/evidence_registry.json`.
+The project-local claim-support assay reports 9 supported claims out of 9 total claims, for 100.00% support. Unsupported claims: 0. The generated project report path is `output/reports/claim_support_registry.json`; the shared template evidence report remains `output/reports/evidence_registry.json`.
 
 ## Shared evidence registry summary
 
-When the template evidence gate has run, the shared registry supplies source-tiered facts used by the evidence validator. Current fact count available to this variable pass: {{SHARED_EVIDENCE_FACT_COUNT}}.
+When the template evidence gate has run, the shared registry supplies source-tiered facts used by the evidence validator. Current fact count available to this variable pass: 958.
 
 | Fact kind | Count |
 |-----------|-------|
-{{SHARED_EVIDENCE_KIND_TABLE}}
+| artifact | 87 |
+| citation | 47 |
+| equation | 8 |
+| figure | 30 |
+| number | 769 |
+| section | 10 |
+| table | 7 |
 : Shared evidence-registry fact kinds when available. {#tbl:shared_evidence_kinds}
 
 ## Figure quality report
 
-The visualization registry is paired with `{{FIGURE_QUALITY_REPORT_PATH}}`, a generated QA report that checks PNG and SVG existence, file dimensions, nonblank pixel mass, color variance, and registry parity. Current status: {{FIGURE_QUALITY_STATUS}} with {{FIGURE_QUALITY_PASSING_COUNT}}/{{FIGURE_QUALITY_TOTAL}} registered figures passing and registry parity reported as {{FIGURE_QUALITY_REGISTRY_PARITY}}. PNG remains the manuscript render path; SVG is the companion technical artifact for inspection, reuse, and source-level debugging. [@tbl:figure_quality] summarizes the generated surface.
+The visualization registry is paired with `output/reports/figure_quality_report.json`, a generated QA report that checks PNG and SVG existence, file dimensions, nonblank pixel mass, color variance, and registry parity. Current status: passing with 12/12 registered figures passing and registry parity reported as Yes. PNG remains the manuscript render path; SVG is the companion technical artifact for inspection, reuse, and source-level debugging. [@tbl:figure_quality] summarizes the generated surface.
 
 | Figure | PNG | SVG | Dimensions | Nonwhite | Variance | Status |
 |--------|-----|-----|------------|----------|----------|--------|
-{{FIGURE_QUALITY_TABLE}}
+| `claim_evidence_assay` | yes | yes | 3063x3193 | 0.343 | 0.08586759 | pass |
+| `evidence_tier_ladder` | yes | yes | 3419x1447 | 0.116 | 0.04090483 | pass |
+| `formalism_traceability` | yes | yes | 2478x1777 | 0.426 | 0.10007865 | pass |
+| `implementation_circuit` | yes | yes | 2966x2160 | 0.125 | 0.03298687 | pass |
+| `integrity_gate_matrix` | yes | yes | 3282x2137 | 0.603 | 0.17178490 | pass |
+| `integrity_risk_matrix` | yes | yes | 2918x2025 | 0.240 | 0.01807742 | pass |
+| `karat_grading` | yes | yes | 2956x1699 | 0.279 | 0.07296687 | pass |
+| `provenance_sankey` | yes | yes | 2850x1461 | 0.145 | 0.03337035 | pass |
+| `purity_claim_scatter` | yes | yes | 2343x1745 | 0.034 | 0.01594966 | pass |
+| `purity_progression` | yes | yes | 2993x2454 | 0.144 | 0.03424524 | pass |
+| `token_density` | yes | yes | 2305x2671 | 0.170 | 0.05377018 | pass |
+| `token_heatmap` | yes | yes | 2390x2323 | 0.538 | 0.12047020 | pass |
 : Figure-quality report generated from source-owned figure specs. {#tbl:figure_quality}

@@ -278,3 +278,7 @@ Default CI builds this template's wheel and runs focused behavioral tests. Furth
 hardening can add numerical stress cases and clear separation of the physical-domain analogy from claims. The complete suites and native/provider acceptance remain opt-in;
 see [functional CI and hardening](https://github.com/docxology/template/blob/main/docs/development/ci.md) for commands
 and the evidence each lane establishes.
+
+## Repository compliance pointers
+
+- License: [LICENSE](LICENSE) (MIT or as declared in the repository).
