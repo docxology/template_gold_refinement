@@ -46,7 +46,7 @@
     },
     ".template-export.json": {
       "mode": 384,
-      "sha256": "360c81d3fa9a68f93e0967b90a18aa873cc6fee64dea86e6955808b46c46c5fe"
+      "sha256": "6adf3aa93dbdee5424ca7ced75f8bdd55f14b9a8ca2340026f3e7656388fcfff"
     },
     ".zenodo.json": {
       "mode": 420,
@@ -336,7 +336,7 @@
     },
     "src/figures/__init__.py": {
       "mode": 420,
-      "sha256": "89fffee93544832e6410738f463ed033f2fdb412ee7dd8a67cb9bb6f1b88e0c5"
+      "sha256": "31a9650dca7e475d77f5f4e0444c2496b124668c8654e633f6b95879de3edc9b"
     },
     "src/figures/_common.py": {
       "mode": 420,
