@@ -46,7 +46,7 @@
     },
     ".template-export.json": {
       "mode": 384,
-      "sha256": "23f1b86fa386b5381207c59178e864352a4934f5da01626e33cbefe3febff015"
+      "sha256": "360c81d3fa9a68f93e0967b90a18aa873cc6fee64dea86e6955808b46c46c5fe"
     },
     ".zenodo.json": {
       "mode": 420,
@@ -165,7 +165,7 @@
     },
     "docs/manuscript/02_methodology.md": {
       "mode": 384,
-      "sha256": "912ea27fe730bfbadfe4b36e241ba564b1c69a27d1414bbd7fc1ff35135fb829"
+      "sha256": "73c17e2beb05f1ddc85c58af4a9896b1fc07ff1b5347f133fad59544f24b4ad3"
     },
     "docs/manuscript/03_results.md": {
       "mode": 420,
@@ -189,7 +189,7 @@
     },
     "docs/manuscript/08_evaluation.md": {
       "mode": 420,
-      "sha256": "7da6e1116bbea793fbbe4b5ea54951df8e6cd7b7f4d4ddd65d2fd8619eb19de1"
+      "sha256": "51d9996c2d7cf2733809c44d9e75f310adaf5aa44b0b57d046c4aa68b660f64b"
     },
     "docs/manuscript/09_authoring_contract.md": {
       "mode": 420,
@@ -217,7 +217,7 @@
     },
     "docs/manuscript/config.yaml": {
       "mode": 384,
-      "sha256": "54ea257e6ef150512c5fd437f1f1de71af176cc64ade48412780cbf0f56e29f5"
+      "sha256": "3e095ceb147af2dc237bf625be1ee79c9b593721381494f905bb44969a4750ef"
     },
     "docs/manuscript/config.yaml.example": {
       "mode": 420,
@@ -254,7 +254,7 @@
       "sha256": "08f4145cc585c1d34d7ec1fd32172d463422c89646d3208a2e88799d151819c4"
     },
     "docs/repository-standard.md": {
-      "sha256": "00d3f82708d6e352f657777d4af7ad2fa2dc63f94ed6fd5da92f92e611862585"
+      "sha256": "07e69de9ba3169f9a594eb5644aa9a589af202ca8525f076f500f8e8d167e291"
     },
     "docs/standalone.md": {
       "mode": 420,

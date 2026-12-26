@@ -1,4 +1,4 @@
-# {{TITLE_METHODOLOGY}} {#sec:methodology}
+# Methodology: The Refinery Pipeline {#sec:methodology}
 
 ## Research design
 
@@ -6,7 +6,7 @@ We conducted a deterministic, artifact-based methods demonstration. The research
 
 The method asks whether a metallurgical stage structure can be implemented as an inspectable manuscript workflow. It does **not** test whether the resulting purity values predict reader judgments, scientific validity, or editorial acceptance. Accordingly, all reported quantities are properties of this executable exemplar: stage outputs, token selections, registry contents, and validator outcomes.
 
-The implementation has four coupled layers: (1) a {{REFINERY_NUM_STAGES}}-stage refinery model, (2) a deterministic mega-madlib token plan, (3) source-owned formalisms and evidence registries, and (4) validation gates that constrain certification language. This separation follows research-compendium practice, in which narrative, code, data, environment, and outputs remain distinct but linked [@marwick2018packaging]. It also follows executable-paper and notebook traditions in coupling narrative to runnable analysis rather than copying results into prose [@leisch2002sweave; @rule2019jupyter]. The narrower contribution here is provenance at the token and claim levels; the workflow does not purport to validate scientific truth.
+The implementation has four coupled layers: (1) a 5-stage refinery model, (2) a deterministic mega-madlib token plan, (3) source-owned formalisms and evidence registries, and (4) validation gates that constrain certification language. This separation follows research-compendium practice, in which narrative, code, data, environment, and outputs remain distinct but linked [@marwick2018packaging]. It also follows executable-paper and notebook traditions in coupling narrative to runnable analysis rather than copying results into prose [@leisch2002sweave; @rule2019jupyter]. The narrower contribution here is provenance at the token and claim levels; the workflow does not purport to validate scientific truth.
 
 ## Source-domain construction and analogy boundary
 
@@ -26,11 +26,15 @@ Generated files are observations, not editing surfaces. The analysis writes the 
 
 | # | Stage | Output purity | Karat | Metallurgical operation |
 |---|-------|-------------|-------|------------------------|
-{{STAGE_TABLE_ROWS}}
+| 1 | ore | 37.50% | 9K | Extract raw gold-bearing ore from the earth |
+| 2 | smelting | 75.00% | 18K | Heat ore to separate gold from slag and dross |
+| 3 | assaying | 91.67% | 22K | Test a sample to determine gold content and impurities |
+| 4 | cupellation | 99.900% | 24K | Refine by blowing air through molten lead-gold alloy |
+| 5 | certification | 99.9999999% (nine-nines) | 24K (nine-nines certified) | Certify purity grade and stamp hallmark |
 
 ## Refinery model and purity measure
 
-The purity sequence across all stages is: {{PURITY_SEQUENCE}}
+The purity sequence across all stages is: 0.100000, 0.375000, 0.750000, 0.916700, 0.999000, 1.000000
 
 Each stage record contains an order, a metallurgical operation, its manuscript analogue, an input purity, and an output purity. The canonical values are design parameters declared in `src/template_gold_refinement/refinery.py`; they are not estimated from a corpus or calibrated against external ratings. Their methodological role is to create a transparent ordinal progression on the bounded interval $[0,1]$.
 
@@ -48,10 +52,70 @@ The formal layer is generated from `src/template_gold_refinement/formalisms.py`,
 
 | ID | Formalism | Equation | Source |
 |----|-----------|----------|--------|
-{{FORMALISM_TABLE_ROWS}}
+| F1 | Purity functional | [@eq:purity_functional] | `src/template_gold_refinement/purity.py::format_purity` |
+| F2 | Monotone refinement | [@eq:monotone_refinery] | `src/template_gold_refinement/purity.py::assert_monotone_increase` |
+| F3 | Token-selection digest | [@eq:token_digest] | `src/template_gold_refinement/composition.py::_choose_value` |
+| F4 | Claim-support fraction | [@eq:claim_support] | `src/template_gold_refinement/evidence.py::EvidenceRegistry.support_rate` |
+| F5 | Integrity vector | [@eq:integrity_vector] | `docs/manuscript/config.yaml#gold_refinement.audit_rules` |
+| F6 | Certification predicate | [@eq:certification_predicate] | `src/template_gold_refinement/refinery.py::RefineryResult.is_nine_nines_certified` |
+| F7 | Adversarial assay | [@eq:adversarial_assay] | `src/template_gold_refinement/security_assay.py::build_security_assay` |
 : Source-owned formalism registry. {#tbl:formalism_registry}
 
-{{FORMALISM_EQUATION_BLOCKS}}
+**F1: Purity functional.** Manuscript purity is treated as a bounded fraction mapped to a reader-facing grade.
+
+$$
+\pi(s) \in [0, 1], \qquad g(s) = \operatorname{karat}(\pi(s))
+$$ {#eq:purity_functional}
+
+The value is descriptive: it summarizes local validation state rather than external quality. Source: `src/template_gold_refinement/purity.py::format_purity`.
+
+**F2: Monotone refinement.** A valid refinery run requires every stage to improve the previous purity state.
+
+$$
+\pi_0 < \pi_1 < \cdots < \pi_n
+$$ {#eq:monotone_refinery}
+
+The test suite rejects equal or decreasing stage outputs. Source: `src/template_gold_refinement/purity.py::assert_monotone_increase`.
+
+**F3: Token-selection digest.** Every mega-madlib token is selected from config-owned inventory by a deterministic digest.
+
+$$
+i = \operatorname{int}(\operatorname{SHA256}(seed \Vert slot \Vert category \Vert ordinal \Vert inventory)_{0:12}, 16) \bmod \lvert inventory \rvert
+$$ {#eq:token_digest}
+
+Changing the seed or inventory changes the plan; replaying both reproduces it. Source: `src/template_gold_refinement/composition.py::_choose_value`.
+
+**F4: Claim-support fraction.** Contribution claims are assayed by counting supported local evidence pointers.
+
+$$
+\sigma = \frac{\lvert\{c \in C : supported(c)\}\rvert}{\lvert C \rvert}
+$$ {#eq:claim_support}
+
+The numerator and denominator come from the project-local claim-support registry. Source: `src/template_gold_refinement/evidence.py::EvidenceRegistry.support_rate`.
+
+**F5: Integrity vector.** Scientific integrity is represented as a vector of gate outcomes rather than one scalar badge.
+
+$$
+\mathbf{v} = (v_{tokens}, v_{figures}, v_{claims}, v_{render}, v_{references}, v_{security})
+$$ {#eq:integrity_vector}
+
+A publication claim is only as strong as the weakest required gate. Source: `docs/manuscript/config.yaml#gold_refinement.audit_rules`.
+
+**F6: Certification predicate.** Certification is a predicate over final purity and validation readiness.
+
+$$
+\operatorname{certified}(r) \iff \pi_{final}(r) \geq 0.999999999 \land gates(r)
+$$ {#eq:certification_predicate}
+
+The predicate binds the nine-nines metaphor to the actual validation chain. Source: `src/template_gold_refinement/refinery.py::RefineryResult.is_nine_nines_certified`.
+
+**F7: Adversarial assay.** Certification requires an explicit adversarial and supply-chain scope, not only ordinary gate success.
+
+$$
+\operatorname{certified}_{adv}(r) \iff \operatorname{certified}(r) \land \forall a \in A_r:\ threat(a) \land standard(a) \land evidence(a) \land validator(a) \land boundary(a)
+$$ {#eq:adversarial_assay}
+
+The adversarial assay defines scope and evidence requirements; it is not proof of compliance or live scan findings. Source: `src/template_gold_refinement/security_assay.py::build_security_assay`.
 
 ## Deterministic token composition
 
@@ -63,13 +127,20 @@ $$
 
 where $n$ is the inventory size. For each declared slot, the procedure concatenates the seed, slot name, category, one-based ordinal, and the complete ordered inventory; hashes the UTF-8 string; converts the first 12 hexadecimal characters to an integer; and reduces it modulo $n$. Including the complete inventory makes selection sensitive to both membership and order. Replaying the same configuration reproduces the same plan; changing the seed, slot specification, or inventory may change it.
 
-Each selected value is recorded with its variable name, slot, category, section, ordinal, and configuration path. This record permits exact replay and source tracing but does not imply that the selected synonym is semantically superior. Selected metallurgical terms are {{METHOD_METAL_TERM_1}}, {{METHOD_METAL_TERM_2}}, and {{METHOD_METAL_TERM_3}}; selected manuscript terms are {{METHOD_MANUSCRIPT_TERM_1}} and {{METHOD_MANUSCRIPT_TERM_2}}. [@eq:token_digest] formalizes the rule, while {{METHOD_GATE_TERM_1}}, {{METHOD_GATE_TERM_2}}, and {{METHOD_GATE_TERM_3}} name the corresponding validation surfaces.
+Each selected value is recorded with its variable name, slot, category, section, ordinal, and configuration path. This record permits exact replay and source tracing but does not imply that the selected synonym is semantically superior. Selected metallurgical terms are assaying, parting, and smelting; selected manuscript terms are evidence and evidence. [@eq:token_digest] formalizes the rule, while evidence validation, figure registry check, and citation validation name the corresponding validation surfaces.
 
 ## Config-owned lexicon
 
 | Category | Count | Sample |
 |----------|-------|--------|
-{{LEXICON_TABLE}}
+| boundary_terms | 5 | local claim, analogy boundary, fork obligation... |
+| evidence_terms | 5 | fact registry, artifact manifest, citation check... |
+| gate_terms | 5 | prerender, evidence validation, figure registry check... |
+| integrity_terms | 5 | evidence spine, source tier, validation gate... |
+| manuscript_terms | 5 | draft, claim, citation... |
+| metallurgical_terms | 5 | cupellation, assaying, smelting... |
+| purity_adjectives | 5 | unrefined, purified, certified... |
+| refinement_verbs | 5 | assaying, certifying, refining... |
 
 ## Derived grading vocabulary
 
@@ -87,7 +158,14 @@ Karat grades map purity fractions to a gold-fineness vocabulary used here as an 
 
 | Phase | Input | Transformation | Output | Guard |
 |--------|------------|----------------|------------|----------|
-{{PIPELINE_PHASES_TABLE}}
+| Schema intake | `docs/manuscript/config.yaml` | Load and validate `gold_refinement` block | `GoldRefinementConfig` | config schema tests |
+| Refinery execution | `GoldRefinementConfig` | Run five refinery stages with monotone purity | `RefineryResult` | monotone purity test |
+| Token planning | `GoldRefinementConfig` | Expand slots into deterministic token choices | `TokenPlan` | seed-stability tests |
+| Figure generation | `RefineryResult` and `TokenPlan` | Generate purity progression, karat grading, and token density figures | `output/figures/*.png` | nonblank figure tests |
+| Integrity risk modeling | audit rules, failure modes, claims, and shared evidence registry | Score integrity dimensions and summarize evidence tiers | integrity tables and risk visualizations | `tests/test_integrity.py` |
+| Security assay | `gold_refinement.security_assay` | Map adversarial threats and standards to source-owned evidence and claim boundaries | security assay table and variables | `tests/test_security_assay.py` |
+| Manuscript hydration | manuscript shells and `manuscript_variables.json` | Resolve a token placeholder placeholders into `output/manuscript/` | hydrated Markdown manuscript | unresolved-token scan |
+| Render and validate | `output/manuscript` | Render PDF, HTML through shared template pipeline | `output/pdf` and `output/web` | render command |
 
 For each run, the procedure is:
 
@@ -122,18 +200,34 @@ A row missing any required element is rejected at load time rather than rendered
 
 ### Scientific-integrity risk model
 
-The integrity model converts manuscript risks into source-owned dimensions. It does not replace peer review or domain validation. It names the failure class, severity, detectability, evidence surface, owner, and validator so the manuscript can distinguish "the analogy is vivid" from "the claim is backed by a regenerable check." The current pass reports {{INTEGRITY_RISK_SUMMARY}}
+The integrity model converts manuscript risks into source-owned dimensions. It does not replace peer review or domain validation. It names the failure class, severity, detectability, evidence surface, owner, and validator so the manuscript can distinguish "the analogy is vivid" from "the claim is backed by a regenerable check." The current pass reports 9 integrity dimensions; highest residual risk is I4 (Analogy boundary) at 15.
 
 | ID | Dimension | Residual risk | Owner | Validator |
 |----|-----------|---------------|-------|-----------|
-{{INTEGRITY_DIMENSION_TABLE}}
+| I1 | Monotone refinery | 4 | source code | `tests/test_refinery.py` |
+| I2 | Lexicon completeness | 3 | config | `tests/test_config.py` |
+| I3 | Token hydration | 5 | generated variables | `tests/test_manuscript_variables.py` |
+| I4 | Analogy boundary | 15 | claim ledger | `infrastructure.validation.cli` evidence --fail-on-issues |
+| I5 | Claim support | 10 | evidence assay | `output/reports/claim_support_registry.json` |
+| I6 | Figure registry | 8 | figure producer | `tests/test_registry_integrity.py` |
+| I7 | Citation hygiene | 4 | bibliography | `infrastructure.reference.citation` validate |
+| I8 | Render readiness | 8 | template pipeline | template pipeline render and validate stages |
+| I9 | Adversarial security assay | 15 | security assay | `tests/test_security_assay.py` and manuscript source review |
 : Source-owned scientific-integrity dimensions. {#tbl:integrity_dimensions}
 
 The residual-risk score is an ordinal prioritization heuristic: higher severity and lower detectability raise review priority. It was not fitted to incident data, validated against external judgments, or designed for comparison across projects. Its sole use is to identify where this exemplar—or a fork—needs stronger ownership, evidence, or validation before expanding a claim.
 
 | Owner | Dimensions |
 |-------|------------|
-{{INTEGRITY_OWNER_TABLE}}
+| bibliography | 1 |
+| claim ledger | 1 |
+| config | 1 |
+| evidence assay | 1 |
+| figure producer | 1 |
+| generated variables | 1 |
+| security assay | 1 |
+| source code | 1 |
+| template pipeline | 1 |
 : Integrity dimensions by owning surface. {#tbl:integrity_owners}
 
 This table also makes generated-number ownership explicit. Counts, support rates, and figure labels belong to regenerated reports and registries; the manuscript consumes them through variables. Authored prose may interpret those values, but it should not silently restate them as hand-maintained facts.
