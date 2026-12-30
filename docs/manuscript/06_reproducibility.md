@@ -4,16 +4,16 @@ Reproduction requires identity, execution, and verification—not merely access 
 
 ## Deterministic regeneration
 
-The refinery pipeline is fully deterministic. Given the same `docs/manuscript/config.yaml` and `src/` code, every run produces identical output. This is the local version of a reproducible computational research norm: the reader should be able to inspect the source, rerun the workflow, and recover the same derived artifacts [@peng2011reproducible; @sandve2013ten].
+The refinery computes the same stage targets for a fixed configuration and seed. Software versions, artifact counts and measured pixel variance can differ between builds. This is the local version of a reproducible computational research norm: the reader should be able to inspect the source, rerun the workflow, and recover the same derived artifacts [@peng2011reproducible; @sandve2013ten].
 
 Executable-publication scholarship sharpens that norm. Executable research compendia and executable papers treat an article as a package of narrative, code, data, environment, and rendered outputs rather than as a static document with detachable supplements [@nuest2017erc; @lasser2020executable]. The present exemplar is smaller and more template-specific: it does not provide a universal executable-paper format, but it does make the manuscript variables, figures, reports, and rendered PDF/HTML products rebuildable from source-owned inputs.
 
 - **Seed:** 431
-- **Config hash:** ba9a3d58abf7a5a1
-- **Generation timestamp:** 2026-12-26T00:56:18Z
+- **Config hash:** 6b29906d5a3a190a
+- **Generation timestamp:** 2026-12-30T00:00:00Z
 - **Python version:** 3.15.2
 
-## Artifact inventory
+## Artifact inventory at composition time
 
 | Category | Count |
 |----------|-------|
@@ -22,33 +22,34 @@ Executable-publication scholarship sharpens that norm. Executable research compe
 | Reports | 19 |
 | **Total** | 48 |
 
+The counts describe files present during variable injection, including retained inputs. PDF and HTML rendering and the final validation pass follow this measurement.
+
 ## Regeneration commands
+
+Use the Template checkout that contains this project. From a standalone checkout, see `docs/verification.md` for the pinned environment and edition check.
 
 ```bash
 # Run the refinery analysis
-uv run python scripts/refinement_analysis.py
+uv run python projects/templates/template_gold_refinement/scripts/refinement_analysis.py
 
 # Generate manuscript variables
-uv run python scripts/z_generate_manuscript_variables.py
-```
+uv run python projects/templates/template_gold_refinement/scripts/z_generate_manuscript_variables.py
 
-In the parent template monorepo, the full shared pipeline is:
-
-```bash
+# Full pipeline (from repo root)
 ./run.sh --project templates/template_gold_refinement --pipeline --mode core
 ```
 
-A reproduction report should record command exit status, the source revision, `ba9a3d58abf7a5a1`, Python 3.15.2, and whether the generated registries pass. Matching prose alone is insufficient if the token plan, claim registry, or figure registry differs. Conversely, timestamp or renderer metadata differences should be interpreted separately from substantive differences in source-owned values.
+A reproduction report should record command exit status, the source revision, `6b29906d5a3a190a`, Python 3.15.2, and whether the generated registries pass. Matching prose alone is insufficient if the token plan, claim registry, or figure registry differs. Conversely, timestamp or renderer metadata differences should be interpreted separately from substantive differences in source-owned values.
 
 ## Config ownership
 
-All vocabulary, slots, section conditions, steganography toggles, and optional LLM review gates are declared in `docs/manuscript/config.yaml` under `gold_refinement:`, `steganography:`, and `llm:`. The config is the source of truth; generated prose is disposable.
+All vocabulary, slots, section conditions, steganography toggles, and optional LLM review gates are declared in `manuscript/config.yaml` under `gold_refinement:`, `steganography:`, and `llm:`. The config is the source of truth; generated prose is disposable.
 
 `src/template_gold_refinement/pipeline_policy.py` turns those policy blocks into an explicit secure-pipeline hook. That keeps the optional hardening path visible before execution instead of burying it in shell glue or prose.
 
-The reproducibility spine uses fact registry and figure registry as generated artifacts rather than reader trust signals. Variable generation records `ba9a3d58abf7a5a1`; analysis writes refinery, token, claim-support, dashboard, and figure artifacts; validation may add the shared evidence registry used by template scientific-integrity checks.
+The reproducibility spine uses fact registry and figure registry as generated artifacts rather than reader trust signals. Variable generation records `6b29906d5a3a190a`; analysis writes refinery, token, claim-support, dashboard, and figure artifacts; validation may add the shared evidence registry used by template scientific-integrity checks.
 
-The implementation circuit gives a reproducibility checklist for future forks. A reader should be able to start at any rendered figure or claim, follow it to a generated variable or report, follow that artifact to `src/` or `docs/manuscript/config.yaml`, and rerun the same stage command. If that path is broken, the fork has produced a static illustration rather than a reproducible refinement pipeline.
+The implementation circuit gives a reproducibility checklist for future forks. A reader should be able to start at any rendered figure or claim, follow it to a generated variable or report, follow that artifact to `src/` or `manuscript/config.yaml`, and rerun the same stage command. If that path is broken, the fork has produced a static illustration rather than a reproducible refinement pipeline.
 
 Metadata is part of that path, not administrative garnish. Work on reproducible computational metadata argues that data, tools, workflows, environments, and reports need machine-readable descriptors before re-execution and reuse can be automated reliably [@chen2021metadata]. Here, the evidence registry, token plan, figure registry, output statistics, and config hash are the local metadata stack. They make the object inspectable, but they remain descriptive: they identify what was generated and from where, not whether a domain conclusion is correct.
 

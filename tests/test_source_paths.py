@@ -9,7 +9,7 @@ from pathlib import Path
 from template_gold_refinement.parsing import manuscript_directory
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
-_PATH_LIKE = re.compile(r"(?<![A-Za-z0-9_.-])((?:docs/manuscript|src|tests|data|output)/[A-Za-z0-9_./-]+)")
+_PATH_LIKE = re.compile(r"(?<![A-Za-z0-9_.-])((?:docs/manuscript|manuscript|src|tests|data|output)/[A-Za-z0-9_./-]+)")
 
 
 def _resolve(source: str) -> str:
@@ -50,8 +50,20 @@ def test_generated_variable_paths_resolve():
     assert not missing, f"missing generated provenance paths: {missing}"
 
 
-def test_standalone_manuscript_sources_use_docs_layout():
-    for path in sorted(manuscript_directory(_PROJECT_ROOT).glob("*.md")):
-        text = path.read_text(encoding="utf-8")
-        for match in re.finditer(r"(?<!output/)(?<!docs/)manuscript/", text):
-            raise AssertionError(f"{path.name} references nonexistent manuscript/ layout at offset {match.start()}")
+def test_standalone_manuscript_paths_resolve_in_both_editions():
+    source = manuscript_directory(_PROJECT_ROOT)
+    edition = _PROJECT_ROOT / "docs" / "manuscript"
+    assert source == _PROJECT_ROOT / "manuscript"
+    assert (source / "config.yaml").read_bytes() == (edition / "config.yaml").read_bytes()
+    for folder in (source, edition):
+        sections = sorted(folder.glob("[0-9]*.md"))
+        assert sections
+        for path in sections:
+            text = path.read_text(encoding="utf-8")
+            for match in _PATH_LIKE.findall(text):
+                if match.startswith(("docs/manuscript/", "manuscript/")):
+                    relative = match.rstrip(".,);:`")
+                    assert (_PROJECT_ROOT / relative).is_file(), f"{path.name}: {relative}"
+            if path.name in {"05_conclusion.md", "06_reproducibility.md", "09_authoring_contract.md"}:
+                assert "`manuscript/config.yaml`" in text
+                assert "`docs/manuscript/config.yaml`" not in text

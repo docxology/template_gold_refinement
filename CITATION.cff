@@ -4,8 +4,6 @@ authors:
   given-names: Daniel Ari
   orcid: https://orcid.org/0000-0001-6232-9096
 cff-version: 1.2.0
-date-released: '2026-07-12'
-doi: 10.5281/zenodo.20931955
 keywords:
 - gold refining
 - manuscript composition
@@ -17,8 +15,30 @@ keywords:
 - security assay
 - supply-chain provenance
 license: MIT
-message: If you use this software, please cite it using the metadata from this file.
+message: Cite the exact commit for development work. The references distinguish the journal article and the software release.
 repository-code: https://github.com/docxology/template_gold_refinement
 title: 'Refinement of Gold: A Metallurgical Analogy for Scientific Manuscript Composition'
 type: software
-version: 0.2.0
+version: 2026.12.30
+references:
+  - type: article
+    title: "Refinement of Gold: A Metallurgical Analogy for Scientific Manuscript Composition"
+    authors:
+      - given-names: Daniel Ari
+        family-names: Friedman
+        orcid: https://orcid.org/0000-0001-6232-9096
+    version: "0.1.0"
+    date-published: "2026-06-25"
+    year: 2026
+    doi: 10.5281/zenodo.20938523
+    url: https://zenodo.org/records/20938523
+  - type: software
+    title: "Refinement of Gold: A Metallurgical Analogy for Scientific Manuscript Composition"
+    authors:
+      - given-names: Daniel Ari
+        family-names: Friedman
+        orcid: https://orcid.org/0000-0001-6232-9096
+    version: "0.1.0"
+    date-released: "2026-06-26"
+    url: https://github.com/docxology/template_gold_refinement/releases/tag/v0.1.0
+    repository-code: https://github.com/docxology/template_gold_refinement

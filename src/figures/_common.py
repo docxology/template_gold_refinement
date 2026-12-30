@@ -144,7 +144,7 @@ FIGURE_SPECS: tuple[FigureSpec, ...] = (
         ),
         "src/figures/diagrams.py::generate_token_heatmap",
         (
-            "docs/manuscript/config.yaml#gold_refinement.lexicon",
+            "manuscript/config.yaml#gold_refinement.lexicon",
             "src/template_gold_refinement/composition.py::generate_token_plan",
         ),
         "heatmap cells encode deterministic selected inventory index across seeds",
@@ -159,7 +159,7 @@ FIGURE_SPECS: tuple[FigureSpec, ...] = (
             "cells distinguish missing, partial, and complete gate coverage."
         ),
         "src/figures/diagrams.py::generate_integrity_gate_matrix",
-        ("docs/manuscript/config.yaml#gold_refinement.audit_rules",),
+        ("manuscript/config.yaml#gold_refinement.audit_rules",),
         "categorical matrix encodes missing, partial, and full coverage by gate surface",
     ),
     FigureSpec(
@@ -186,7 +186,7 @@ FIGURE_SPECS: tuple[FigureSpec, ...] = (
         ),
         "src/figures/diagrams.py::generate_implementation_circuit",
         (
-            "docs/manuscript/config.yaml",
+            "manuscript/config.yaml",
             "src/template_gold_refinement/refinery.py",
             "src/template_gold_refinement/composition.py",
             "src/template_gold_refinement/formalisms.py",
@@ -205,7 +205,7 @@ FIGURE_SPECS: tuple[FigureSpec, ...] = (
         ),
         "src/figures/diagrams.py::generate_claim_evidence_assay",
         (
-            "docs/manuscript/config.yaml#gold_refinement.contribution_claims",
+            "manuscript/config.yaml#gold_refinement.contribution_claims",
             "src/template_gold_refinement/evidence.py::build_evidence_registry",
         ),
         "support bars plus claim to evidence to boundary graph topology",
@@ -242,8 +242,8 @@ FIGURE_SPEC_BY_NAME = {spec.name: spec for spec in FIGURE_SPECS}
 
 
 def figure_markdown_block(spec: FigureSpec) -> str:
-    """Process figure markdown block."""
-    return f"![{spec.caption}](../output/figures/{spec.path}){{#{spec.label}}}"
+    """Link to a registered PNG from the hydrated output/manuscript directory."""
+    return f"![{spec.caption}](../figures/{spec.path}){{#{spec.label}}}"
 
 
 def figure_markdown_variables() -> dict[str, str]:

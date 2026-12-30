@@ -6,4 +6,5 @@ Agent-facing documentation for the gold-refinement exemplar.
 
 - Keep measured counts in generated docs (`COUNTS.md`), not in prose
 - Keep code examples real (no placeholders)
-- Reference `docs/manuscript/AGENTS.md` for token and figure rules
+- Follow [the authoring rules](../manuscript/AGENTS.md) for tokens and figures
+- Check the [resolved edition](manuscript/AGENTS.md) after each regeneration

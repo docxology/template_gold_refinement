@@ -5,7 +5,7 @@ composition with mega-madlib token injection. In the template monorepo it is
 built and rendered through the shared pipeline; after copying it elsewhere,
 keep these surfaces aligned:
 
-- `docs/manuscript/config.yaml` owns the `gold_refinement:` schema: seed, lexicon,
+- `manuscript/config.yaml` owns the `gold_refinement:` schema: seed, lexicon,
   slots, section conditions, section titles, narrative moves, design
   principles, quality probes, failure modes, and authoring obligations.
 - `src/template_gold_refinement/refinery.py` owns the five refinery stages and monotone purity enforcement.
@@ -23,7 +23,7 @@ See `docs/domain_fork_guide.md` for the stage-remap template and boundary rules.
 Before a fork claims a new method, update the config-owned method surface first:
 
 - Add or revise refinery stages in `src/template_gold_refinement/refinery.py` with matching purity targets.
-- Update lexicon categories in `docs/manuscript/config.yaml` to reflect domain vocabulary.
+- Update lexicon categories in `manuscript/config.yaml` to reflect domain vocabulary.
 - Connect refinery stages to real domain operations (not just decorative labels).
 - Add `design_principles`, `quality_probes`, and `failure_modes` that can catch
   the new method failing.

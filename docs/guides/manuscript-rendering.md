@@ -1,6 +1,9 @@
 # Manuscript rendering
 
-Manuscript sources live in `docs/manuscript/`:
+Edit [the authored manuscript](../../manuscript/AGENTS.md) in `manuscript/`,
+including `manuscript/config.yaml`. Follow the [verification guide](../verification.md)
+to rebuild and compare the resolved edition. The standalone checker reads
+these generated files in `docs/manuscript/`.
 
 - `config.yaml` — paper metadata (`paper.title`, `paper.version`, `authors`, `files`)
 - `references.bib` — bibliography

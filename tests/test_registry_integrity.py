@@ -91,6 +91,30 @@ class TestFigureRegistryIntegrity:
             assert png_path.stat().st_size > 100, f"Figure appears blank: {png_path}"
             assert svg_path.stat().st_size > 100, f"Figure SVG appears blank: {svg_path}"
 
+    def test_figure_links_resolve_from_source_and_render_directories(self) -> None:
+        from template_gold_refinement.manuscript_variables import generate_variables
+
+        source = _PROJECT_ROOT / "docs" / "manuscript"
+        rendered = _PROJECT_ROOT / "output" / "manuscript"
+        targets = {spec.label: _PROJECT_ROOT / "output" / "figures" / spec.path for spec in FIGURE_SPECS}
+        image = re.compile(r"!\[[^\n]*?\]\(([^)\n]+)\)\{#(fig:[^}]+)\}")
+        links = image.findall((source / "03_results.md").read_text(encoding="utf-8"))
+        assert sorted(label for _, label in links) == sorted(targets)
+        for relative, label in links:
+            assert not Path(relative).is_absolute()
+            expected = targets[label]
+            if expected.name == "evidence_tier_ladder.png":
+                expected = source / "figures" / expected.name
+            assert (source / relative).resolve() == expected
+            assert (rendered / relative).resolve() == expected
+            assert expected.is_file()
+
+        variables = generate_variables(_PROJECT_ROOT)
+        for spec in FIGURE_SPECS:
+            block = variables[f"FIGURE_{spec.name.upper()}"]
+            assert image.findall(block) == [(f"../figures/{spec.path}", spec.label)]
+            assert (rendered / "../figures" / spec.path).resolve() == targets[spec.label]
+
     def test_figure_quality_report_matches_registry(self):
         quality_path = _PROJECT_ROOT / "output" / "reports" / "figure_quality_report.json"
         assert quality_path.exists(), "figure_quality_report.json not found"
