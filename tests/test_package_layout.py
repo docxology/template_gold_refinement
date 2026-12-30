@@ -2,12 +2,28 @@
 
 from __future__ import annotations
 
+import json
 import re
+import tomllib
 from pathlib import Path
+
+import yaml
+
+from figures import __version__
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 _SRC = _PROJECT_ROOT / "src"
 _PACKAGE = _SRC / "template_gold_refinement"
+
+
+def test_catalog_versions_match_the_package() -> None:
+    project = tomllib.loads((_PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    version = project["project"]["version"]
+    assert __version__ == version
+    citation = yaml.safe_load((_PROJECT_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+    assert citation["version"] == version
+    for name in ("codemeta.json", ".zenodo.json"):
+        assert json.loads((_PROJECT_ROOT / name).read_text(encoding="utf-8"))["version"] == version, name
 
 
 def _package_module_names() -> set[str]:

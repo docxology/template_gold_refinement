@@ -1,7 +1,7 @@
 # Manuscript status
 
-The active publication manuscript, *Refinement of Gold: A Metallurgical Analogy
-for Scientific Manuscript Composition*, is authored here. The [section index](README.md)
-lists its maintained inputs. The tracked files under `output/manuscript/` are
-generated release snapshots. Follow the [render guide](../quickstart.md#first-local-artifacts-and-manuscript-hydration)
-to hydrate and verify the manuscript again.
+The [section index](README.md) covers the full development edition.
+The [authored template](../../manuscript/AGENTS.md) contains the variables.
+Follow the [render guide](../verification.md) to refresh the edition.
+Files retained under `output/` are prior build records until the operator
+runs a new analysis and render.

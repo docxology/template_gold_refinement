@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "template_gold_refinement"
-version = "0.2.0"
+version = "2026.12.30"
 description = "Metallurgical gold-refining analogy for scientific manuscript composition: ore → smelting → assaying → karat grading with mega-madlib token injection"
 readme = "README.md"
 license = {text = "MIT"}

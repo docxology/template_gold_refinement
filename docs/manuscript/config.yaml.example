@@ -282,7 +282,7 @@ gold_refinement:
     - name: "Adversarial assay boundary"
       question: "Does security language distinguish declared threat scope from real scan evidence and external compliance?"
       passing_signal: "The security assay emits threats, standards, evidence surfaces, validators, and claim boundaries without claiming Codex Security findings."
-      artifact: "src/template_gold_refinement/security_assay.py, docs/manuscript/config.yaml, and docs/manuscript/03_results.md"
+      artifact: "src/template_gold_refinement/security_assay.py, manuscript/config.yaml, and docs/manuscript/03_results.md"
   failure_modes:
     - name: "Non-monotone purity"
       risk: "A stage has lower output purity than input."
@@ -291,7 +291,7 @@ gold_refinement:
     - name: "Empty lexicon category"
       risk: "A required lexicon category is empty or missing."
       detection: "Config validation raises GoldRefinementConfigError."
-      mitigation: "Add vocabulary to docs/manuscript/config.yaml."
+      mitigation: "Add vocabulary to manuscript/config.yaml."
     - name: "Unresolved token"
       risk: "A manuscript placeholder has no generated variable."
       detection: "test_all_manuscript_tokens_are_generated fails."
@@ -378,7 +378,7 @@ gold_refinement:
       boundary: "local"
   pipeline_phases:
     - name: "Schema intake"
-      input_artifact: "docs/manuscript/config.yaml"
+      input_artifact: "manuscript/config.yaml"
       transformation: "Load and validate gold_refinement block"
       output_artifact: "GoldRefinementConfig"
       guard: "config schema tests"

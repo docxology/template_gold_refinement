@@ -11,7 +11,7 @@
 | Scholarship boundary | Do pre-1800 metallurgy references support the analogy, reproducibility, provenance, and source-domain framing without being used as evidence for universal manuscript-quality claims? | The scope, discussion, and evaluation sections cite historically bounded metallurgy scholarship while keeping certification local to source-owned gates. | `docs/manuscript/references.bib` and `docs/manuscript/07_scope.md` |
 | Reporting-guideline completeness | Does the manuscript distinguish checklist-style completeness from methodological validity? | The methods, scope, discussion, and evaluation sections cite reporting-guideline scholarship while explicitly limiting what the local gates prove. | `docs/manuscript/02_methodology.md`, `docs/manuscript/04_discussion.md`, `docs/manuscript/07_scope.md`, and `docs/manuscript/08_evaluation.md` |
 | Executable-compendium identity | Can a reader identify the executable package, metadata stack, software release, and generated artifacts needed to rebuild the manuscript? | The reproducibility, scope, evaluation, and authoring-contract sections cite executable-publication and software-citation scholarship while keeping preservation and portability claims bounded. | `docs/manuscript/06_reproducibility.md`, `docs/manuscript/07_scope.md`, `docs/manuscript/08_evaluation.md`, `docs/manuscript/09_authoring_contract.md`, `output/reports/evidence_registry.json`, and `output/reports/output_statistics.json` |
-| Adversarial assay boundary | Does security language distinguish declared threat scope from real scan evidence and external compliance? | The security assay emits threats, standards, evidence surfaces, validators, and claim boundaries without claiming Codex Security findings. | `src/template_gold_refinement/security_assay.py`, `docs/manuscript/config.yaml`, and `docs/manuscript/03_results.md` |
+| Adversarial assay boundary | Does security language distinguish declared threat scope from real scan evidence and external compliance? | The security assay emits threats, standards, evidence surfaces, validators, and claim boundaries without claiming Codex Security findings. | `src/template_gold_refinement/security_assay.py`, `manuscript/config.yaml`, and `docs/manuscript/03_results.md` |
 
 The selected evaluation gate terms are prerender and citation validation. They are intentionally narrower than peer review: they check source ownership, token coverage, figure registration, claim support, and rendering integrity before a human reviewer assesses the substantive analogy.
 
@@ -23,7 +23,7 @@ Evaluation uses three noninterchangeable levels. **Invariant tests** reject inva
 |------|-------|------|
 | Purity monotonicity | Purity must strictly increase from stage to stage | tests/test_refinery.py |
 | Token determinism | Same seed and lexicon must produce same token plan | tests/test_composition.py |
-| Token coverage | Every manuscript a token placeholder must have a generated variable | tests/test_manuscript_variables.py |
+| Token coverage | Every manuscript placeholder must have a generated variable | tests/test_manuscript_variables.py |
 | Config validation | Invalid config must raise GoldRefinementConfigError | tests/test_config.py |
 | Figure generation | All figure generators must produce non-blank PNGs | tests/test_figures.py |
 | Integrity model coverage | Integrity dimensions must have unique IDs, owners, validators, and evidence surfaces | tests/test_integrity.py |

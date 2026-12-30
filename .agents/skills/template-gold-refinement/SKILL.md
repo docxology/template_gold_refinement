@@ -47,4 +47,4 @@ uv run python scripts/pipeline/stage_05_copy.py --project templates/template_gol
 - Project contract: [`AGENTS.md`](../../../AGENTS.md)
 - README: [`README.md`](../../../README.md)
 - TODO: [`TODO.md`](../../../TODO.md)
-- Exemplar roster: [`projects/AGENTS.md`](../../../../../AGENTS.md)
+- Exemplar roster: [`projects/AGENTS.md`](https://github.com/docxology/template/blob/dce92b6a9d2b7d1d3c16c173d3da541d1e2ff437/projects/AGENTS.md)

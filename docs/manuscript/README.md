@@ -22,6 +22,13 @@ Source manuscript files for `template_gold_refinement`.
 | `references.bib` | BibTeX bibliography |
 | `layer_contract.yaml` | Layer boundary contract |
 
+## Regenerating this edition
+
+The [authored sections](../../manuscript/AGENTS.md) use source-owned variables.
+This directory is the public, resolved edition from the same build. The
+[render guide](../verification.md) describes the checks for section, image and
+bibliography parity.
+
 ## Generated-variable discipline
 
 Manuscript source files should contain prose, cross-reference labels, and
@@ -34,11 +41,10 @@ counts, support rates, evidence fact counts, or figure-quality totals in
 manuscript prose. Use `[@fig:...]`, `[@eq:...]`, `[@tbl:...]`, and generated
 variables so prerender, registry, evidence, and citation gates can detect drift.
 
-## Visual QA text
+## Figure paths
 
-Results and reproducibility sections intentionally describe
-`output/reports/figure_quality_report.json`. That report is generated from
-source-owned figure specs and records PNG/SVG presence, dimensions, nonblank
-pixel checks, color variance, and registry parity. If a fork changes figures,
-update the `src/figures/` package, regenerate Stage 02, and let the manuscript consume
-the refreshed variables rather than editing rendered Markdown.
+The development edition preserves its newly measured evidence tier ladder
+under [figures](figures/README.md). All other figures are byte-identical
+to the archived PNGs. The links use paths that resolve both from this
+directory and from `output/manuscript/`. The SDK regenerates every figure
+for its own render under `output/figures/`.

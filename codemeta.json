@@ -13,9 +13,9 @@
       "givenName": "Daniel Ari"
     }
   ],
+  "citation": "https://doi.org/10.5281/zenodo.20938523",
   "codeRepository": "https://github.com/docxology/template_gold_refinement",
-  "dateModified": "2026-07-12",
-  "identifier": "10.5281/zenodo.20931955",
+  "dateModified": "2026-12-30",
   "keywords": [
     "gold refining",
     "manuscript composition",
@@ -29,5 +29,5 @@
   ],
   "license": "https://spdx.org/licenses/MIT",
   "name": "Refinement of Gold: A Metallurgical Analogy for Scientific Manuscript Composition",
-  "version": "0.1.0"
+  "version": "2026.12.30"
 }

@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from template_gold_refinement.config import load_gold_refinement_config
 from template_gold_refinement.evidence import (
     EvidenceEntry,
@@ -48,6 +50,23 @@ class TestBuildEvidenceRegistry:
         d = entry.as_dict()
         assert d["claim_name"] == "test"
         assert d["supported"] is True
+
+    @pytest.mark.parametrize("text", ["foobar", "xfoo", "foo_2", "2foo", "éfoo", "fooβ"])
+    def test_text_source_rejects_identifier_fragments(self, tmp_path: Path, text: str) -> None:
+        (tmp_path / "claim.md").write_text(text, encoding="utf-8")
+
+        supported, notes = _check_evidence_source("claim.md::foo", tmp_path)
+
+        assert not supported
+        assert "Symbol 'foo' not found" in notes
+
+    def test_text_source_matches_literal_symbols_at_boundaries(self, tmp_path: Path) -> None:
+        (tmp_path / "claim.md").write_text("foo, `a.b` and axc", encoding="utf-8")
+
+        assert _check_evidence_source("claim.md::foo", tmp_path) == (True, "")
+        assert _check_evidence_source("claim.md::a.b", tmp_path) == (True, "")
+        assert _check_evidence_source("claim.md#axc", tmp_path) == (True, "")
+        assert not _check_evidence_source("claim.md::a.c", tmp_path)[0]
 
     def test_dotted_python_symbol_source_must_resolve_exactly(self):
         project_root = Path(__file__).resolve().parent.parent
